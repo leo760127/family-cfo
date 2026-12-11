@@ -1565,6 +1565,33 @@ function saveGasUrl() {
   showToast('✅ 已儲存 Google Apps Script 網址');
 }
 
+function fetchJsonp(urlWithParams) {
+  return new Promise((resolve, reject) => {
+    const cbName = '_gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    const script = document.createElement('script');
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('連線逾時，請確認 Apps Script 權限已設為「所有人」且已部署最新版本'));
+    }, 12000);
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[cbName] = function(data) {
+      cleanup();
+      resolve(data);
+    };
+    const sep = urlWithParams.indexOf('?') >= 0 ? '&' : '?';
+    script.src = urlWithParams + sep + 'callback=' + cbName;
+    script.onerror = function() {
+      cleanup();
+      reject(new Error('無法連線至 Google Apps Script，請確認網址結尾為 /exec 且權限為「所有人」'));
+    };
+    document.body.appendChild(script);
+  });
+}
+
 async function pushToCloud() {
   const url = document.getElementById('gas-url').value.trim();
   if (!url) { showToast('⚠️ 請先貼上 Google Apps Script Web App 網址'); return; }
@@ -1572,17 +1599,33 @@ async function pushToCloud() {
   const st = document.getElementById('sync-status');
   st.textContent = '⏳ 正在將完整 349 筆數據推送至 Google 試算表...';
   try {
+    const bodyStr = JSON.stringify({ action: 'push', payload: state, updatedAt: new Date().toISOString() });
     await fetch(url, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'push', payload: state, updatedAt: new Date().toISOString() })
+      body: bodyStr
     });
-    st.textContent = `✅ 推送完成（${new Date().toLocaleTimeString()}）！請重新整理 Google 試算表確認 AppDB 與月度彙總分頁已更新。`;
+    st.textContent = `✅ 推送完成（${new Date().toLocaleTimeString()}）！請重新整理 Google 試算表確認 AppDB 分頁 A1 已更新。`;
     showToast('✅ 已推送至雲端試算表');
   } catch (err) {
     st.textContent = '❌ 推送失敗：' + err.message;
   }
+}
+
+function applyPulledData(data, st) {
+  const rawObj = data && data.payload ? data.payload : data;
+  if (rawObj && Array.isArray(rawObj.tx)) {
+    state = Object.assign(createInitialState(), rawObj);
+    state.gasUrl = document.getElementById('gas-url').value.trim() || state.gasUrl;
+    saveState();
+    document.getElementById('tx-count-badge').textContent = state.tx.length;
+    st.textContent = `✅ 拉取成功（${new Date().toLocaleTimeString()}），已同步 ${state.tx.length} 筆明細！`;
+    showToast('✅ 已從雲端同步最新資料');
+    renderOverview();
+    return true;
+  }
+  return false;
 }
 
 async function pullFromCloud() {
@@ -1592,20 +1635,20 @@ async function pullFromCloud() {
   const st = document.getElementById('sync-status');
   st.textContent = '⏳ 正在從 Google 試算表拉取最新資料...';
   try {
-    const res = await fetch(url + '?action=pull&t=' + Date.now());
-    const data = await res.json();
-    const payload = data.payload || data;
-    if (payload && payload.tx) {
-      state = payload;
-      saveState();
-      st.textContent = `✅ 拉取成功（${new Date().toLocaleTimeString()}），已同步 ${state.tx.length} 筆明細！`;
-      showToast('✅ 已從雲端同步最新資料');
-      renderOverview();
-    } else {
-      st.textContent = '⚠️ 雲端尚無資料或格式不符，請先從電腦按「推送至雲端」。';
-    }
+    const res = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=pull&t=' + Date.now(), { cache: 'no-store' });
+    const text = await res.text();
+    const data = JSON.parse(text);
+    if (applyPulledData(data, st)) return;
+    st.textContent = '⚠️ 雲端尚無 v4.6 資料，請先按「⬆️ 立即推送至雲端 (Push)」。';
   } catch (err) {
-    st.textContent = '❌ 拉取失敗：' + err.message;
+    // Fallback to JSONP when CORS/fetch blocks direct response reading
+    try {
+      const data = await fetchJsonp(url + '?action=pull&t=' + Date.now());
+      if (applyPulledData(data, st)) return;
+      st.textContent = '⚠️ 雲端尚無 v4.6 資料，請先按「⬆️ 立即推送至雲端 (Push)」。';
+    } catch (jpErr) {
+      st.textContent = '❌ 拉取失敗：' + jpErr.message;
+    }
   }
 }
 
@@ -1623,18 +1666,22 @@ function copyGasCode() {
   const code = `function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('AppDB') || ss.insertSheet('AppDB');
-  var raw = sheet.getRange('A1').getValue();
-  return ContentService.createTextOutput(raw || '{}').setMimeType(ContentService.MimeType.JSON);
+  var raw = String(sheet.getRange('A1').getValue() || '{}');
+  var cb = (e && e.parameter && e.parameter.callback) ? e.parameter.callback : '';
+  if (cb) {
+    return ContentService.createTextOutput(cb + '(' + raw + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(raw).setMimeType(ContentService.MimeType.JSON);
 }
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('AppDB') || ss.insertSheet('AppDB');
-  var body = e.postData.contents;
-  sheet.getRange('A1').setValue(body);
+  var body = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
+  if (body) sheet.getRange('A1').setValue(body);
   return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
 }`;
   navigator.clipboard.writeText(code);
-  showToast('📋 已複製 Code.gs 至剪貼簿');
+  showToast('📋 已複製支援雙機同步的 Code.gs 至剪貼簿');
 }
 
 function exportJson() {
