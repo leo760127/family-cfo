@@ -422,6 +422,7 @@
             <option value="交通養車">🚗 交通養車</option>
             <option value="親子育兒">👶 親子育兒</option>
             <option value="休閒娛樂">🎡 休閒娛樂</option>
+            <option value="健康醫療">🏥 健康醫療</option>
             <option value="稅金/保險">🛡️ 稅金/保險</option>
             <option value="人情紅包">🧧 人情紅包</option>
           </select>
@@ -467,6 +468,7 @@
             <option value="交通養車">🚗 交通養車</option>
             <option value="親子育兒">👶 親子育兒</option>
             <option value="休閒娛樂">🎡 休閒娛樂</option>
+            <option value="健康醫療">🏥 健康醫療</option>
             <option value="稅金/保險">🛡️ 稅金/保險</option>
             <option value="人情紅包">🧧 人情紅包</option>
             </select>
@@ -502,11 +504,26 @@
         <div class="card-header">
           <div class="card-title">🔍 2024–2026 歷史消費明細查詢庫</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <select id="f-tx-year" onchange="renderTxHistory()">
+            <select id="f-tx-year" onchange="onHistoryYearChange()">
               <option value="ALL">全部年度 (2024–2026)</option>
               <option value="2026" selected>2026 年度</option>
               <option value="2025">2025 年度</option>
               <option value="2024">2024 年度</option>
+            </select>
+            <select id="f-tx-month" onchange="renderTxHistory()">
+              <option value="ALL" selected>整年度（不限月份）</option>
+              <option value="1">1 月</option>
+              <option value="2">2 月</option>
+              <option value="3">3 月</option>
+              <option value="4">4 月</option>
+              <option value="5">5 月</option>
+              <option value="6">6 月</option>
+              <option value="7">7 月</option>
+              <option value="8">8 月</option>
+              <option value="9">9 月</option>
+              <option value="10">10 月</option>
+              <option value="11">11 月</option>
+              <option value="12">12 月</option>
             </select>
             <select id="f-tx-cat" onchange="renderTxHistory()">
               <option value="ALL">全部分類</option>
@@ -516,6 +533,7 @@
               <option value="交通養車">交通養車</option>
               <option value="親子育兒">親子育兒</option>
               <option value="休閒娛樂">休閒娛樂</option>
+              <option value="健康醫療">健康醫療</option>
               <option value="稅金/保險">稅金/保險</option>
               <option value="人情紅包">人情紅包</option>
             </select>
@@ -1206,7 +1224,7 @@ function renderOverview() {
     if (!rawCat) return '日常購物';
     if (rawCat === '日常採買') return '日常購物';
     if (rawCat === '房貸住居') return '住居水電';
-    if (rawCat === '醫療保健') return '稅金/保險';
+    if (rawCat === '醫療保健') return '健康醫療';
     return rawCat;
   }
   const catMap = {
@@ -1216,6 +1234,7 @@ function renderOverview() {
     '交通養車': 0,
     '親子育兒': totEdu,
     '休閒娛樂': 0,
+    '健康醫療': 0,
     '稅金/保險': totTax + totIns,
     '人情紅包': 0
   };
@@ -1461,6 +1480,7 @@ function renderClosing() {
             <option value="交通養車">🚗 交通養車</option>
             <option value="親子育兒">👶 親子育兒</option>
             <option value="休閒娛樂">🎡 休閒娛樂</option>
+            <option value="健康醫療">🏥 健康醫療</option>
             <option value="稅金/保險">🛡️ 稅金/保險</option>
             <option value="人情紅包">🧧 人情紅包</option>
           </select>
@@ -1647,22 +1667,61 @@ function saveCurrentClosing() {
   showToast(`✅ 已儲存並覆蓋 ${ym} 三大管道結帳資料！`);
 }
 
+function normalizeHistCat(rawCat) {
+  if (!rawCat) return '日常購物';
+  if (rawCat === '日常採買') return '日常購物';
+  if (rawCat === '房貸住居') return '住居水電';
+  if (rawCat === '醫療保健') return '健康醫療';
+  return rawCat;
+}
+
+function onHistoryYearChange() {
+  const yr = document.getElementById('f-tx-year').value;
+  const mSel = document.getElementById('f-tx-month');
+  // Stage 1: Year selected; if ALL years, reset month to ALL, otherwise keep or default to 整年度
+  if (yr === 'ALL') {
+    mSel.value = 'ALL';
+    mSel.disabled = true;
+  } else {
+    mSel.disabled = false;
+  }
+  renderTxHistory();
+}
+
 function renderTxHistory() {
   const yr = document.getElementById('f-tx-year').value;
+  const mSel = document.getElementById('f-tx-month');
+  if (yr === 'ALL') {
+    mSel.value = 'ALL';
+    mSel.disabled = true;
+  } else {
+    mSel.disabled = false;
+  }
+  const mo = mSel.value;
   const cat = document.getElementById('f-tx-cat').value;
   const kw = document.getElementById('f-tx-kw').value.trim().toLowerCase();
-  const list = state.tx.filter(t => {
-    if (yr !== 'ALL' && String(t.y) !== yr) return false;
-    if (cat !== 'ALL' && t.cat !== cat) return false;
-    if (kw && !(`${t.item} ${t.cat} ${t.pay}`.toLowerCase().includes(kw))) return false;
-    return true;
-  });
+
+  const list = state.tx
+    .filter(t => {
+      if (yr !== 'ALL' && String(t.y) !== yr) return false;
+      if (yr !== 'ALL' && mo !== 'ALL' && String(t.m) !== mo) return false;
+      const dispCat = normalizeHistCat(t.cat);
+      if (cat !== 'ALL' && dispCat !== cat) return false;
+      if (kw && !(`${t.item} ${dispCat} ${t.pay}`.toLowerCase().includes(kw))) return false;
+      return true;
+    })
+    .slice()
+    .sort((a, b) => (Number(b.amt) || 0) - (Number(a.amt) || 0));
+
   const sum = list.reduce((s, t) => s + Number(t.amt || 0), 0);
-  document.getElementById('tx-filter-summary').textContent = `篩選結果：共 ${list.length} 筆明細，合計金額 ${fmt(sum)}`;
+  const scopeText = yr === 'ALL'
+    ? '全部年度'
+    : (mo === 'ALL' ? `${yr} 整年度` : `${yr} 年 ${mo} 月`);
+  document.getElementById('tx-filter-summary').textContent = `篩選範圍（${scopeText}·金額由大到小）：共 ${list.length} 筆明細，合計金額 ${fmt(sum)}`;
   document.getElementById('tx-history-tbody').innerHTML = list.map(t => `
     <tr>
       <td>${t.d}</td>
-      <td><span class="tag">${t.cat}</span></td>
+      <td><span class="tag">${normalizeHistCat(t.cat)}</span></td>
       <td style="font-weight:600;">${t.item}</td>
       <td>${t.pay}</td>
       <td>${t.who || 'Leo'}</td>
