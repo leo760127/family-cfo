@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="家庭財務戰情室" />
-<title>家庭收支與淨資產戰情室 PWA v4.6（2026收支_1122 完整數據對齊正式版）</title>
+<title>家庭收支與淨資產戰情室 PWA v4.7（版面優化正式版）</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -36,7 +36,6 @@
     padding-bottom: 48px;
   }
   .container { max-width: 1360px; margin: 0 auto; padding: 14px 16px; }
-  /* Top Header */
   .topbar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 12px; background: var(--panel); border: 1px solid var(--border);
@@ -84,7 +83,6 @@
     border: none; border-radius: 10px; padding: 7px 12px; font-size: 12.5px;
     font-weight: 700; cursor: pointer;
   }
-  /* Cards & Grids */
   .card {
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 14px; padding: 16px; margin-bottom: 14px;
@@ -115,7 +113,6 @@
   .c-red { color: #fb7185; }
   .c-amber { color: #fbbf24; }
   .c-purple { color: #c084fc; }
-  /* Forms & Buttons */
   input, select {
     background: #0a1020; color: var(--text); border: 1px solid var(--border-light);
     border-radius: 8px; padding: 7px 10px; font-size: 13px; outline: none;
@@ -131,7 +128,6 @@
   .btn-primary:hover { background: var(--blue-dark); }
   .btn-success { background: #059669; border-color: #059669; color: #fff; }
   .btn-danger { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.4); color: #fda4af; }
-  /* Overview Split */
   .split-2 { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: center; }
   @media (max-width: 860px) { .split-2 { grid-template-columns: 1fr; } }
   .cat-bar-row {
@@ -142,14 +138,12 @@
   .cat-bar-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
   .bar-track { width: 100%; height: 8px; background: #0a1020; border-radius: 999px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 999px; transition: width .3s; }
-  /* Tables */
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
   th { color: var(--muted); font-weight: 700; background: #0b1222; }
   tr:hover td { background: rgba(255,255,255,0.02); }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
-  /* Sub-tabs */
   .sub-bar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 10px; background: var(--panel); border: 1px solid var(--border);
@@ -160,8 +154,11 @@
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
   .tag {
-    display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px;
-    background: rgba(59,130,246,0.15); color: #93c5fd;
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 11.5px;
+    background: rgba(59,130,246,0.15); color: #93c5fd; margin: 2px 3px 2px 0;
+  }
+  .tag-del {
+    background: none; border: none; color: #fda4af; cursor: pointer; font-size: 12px; padding: 0 2px;
   }
   .hidden { display: none !important; }
   .toast {
@@ -172,10 +169,30 @@
   }
   .wallet-box {
     background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(6,182,212,0.06));
-    border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 12px;
+    border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 14px;
   }
   .chk-group { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); }
   .chk-group label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .cc-box {
+    background: #0a1020; border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .cc-inline-form {
+    display: grid; grid-template-columns: 110px 1fr 90px 64px; gap: 6px; margin-top: 8px;
+  }
+  @media (max-width: 600px) { .cc-inline-form { grid-template-columns: 1fr 1fr; } }
+  .step-banner {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 768px) { .step-banner { grid-template-columns: 1fr; } }
+  .step-card {
+    background: #0b1325; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+  .step-num {
+    display: inline-block; background: rgba(59,130,246,0.2); color: #60a5fa;
+    font-weight: 800; font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
+  }
+  .row-highlight { background: rgba(59, 130, 246, 0.14) !important; }
 </style>
 </head>
 <body>
@@ -187,9 +204,9 @@
       <div>
         <div class="brand-title">
           家庭收支與淨資產戰情室
-          <span class="badge-ver">PWA v4.6 數據對齊版</span>
+          <span class="badge-ver">PWA v4.7 優化正式版</span>
         </div>
-        <div class="brand-sub">Leo &amp; 丁丁 · 2026收支_1122 完整 349 筆數據 × 現金錢包結轉 × 雲端同步</div>
+        <div class="brand-sub">Leo &amp; 丁丁 · 信用卡內嵌記帳 × 月收支長條圖 × 30年房貸360期明細</div>
       </div>
     </div>
     <div class="nav-pills">
@@ -229,12 +246,24 @@
 
     <div class="kpi-grid" id="ov-kpis"></div>
 
+    <!-- NEW: Monthly Income vs Expense Bar Chart -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📊 年度每月收支對比長條圖（1–12 月）</div>
+          <div class="card-sub">即時彙總自「記帳與結帳」各月儲存之實領總收入與家庭總支出</div>
+        </div>
+        <span class="tag" id="ov-monthly-net-tag"></span>
+      </div>
+      <div style="height:260px;"><canvas id="ovMonthlyBarChart"></canvas></div>
+    </div>
+
     <!-- Expense Structure Pie + Sorted Bars -->
     <div class="card">
       <div class="card-header">
         <div>
           <div class="card-title">🍩 年度消費支出結構（依金額由高到低排序）</div>
-          <div class="card-sub">點擊左側圓餅區塊或右側任一長條列，可直接跳轉查看該年度與分類的所有消費明細</div>
+          <div class="card-sub">資料自動由每月記帳與明細即時彙整；點擊圓餅區塊或長條列可直接跳轉明細</div>
         </div>
         <div style="font-weight:700;color:#60a5fa;" id="ov-cat-total"></div>
       </div>
@@ -254,7 +283,7 @@
             <div class="card-title">📈 歷年 1 月財產複利成長曲線（2021–2026）</div>
             <div class="card-sub">來自「總表」基準日紀錄（不含房產淨值）</div>
           </div>
-          <span class="tag" id="ov-yoy-tag">YoY +28.08%</span>
+          <span class="tag">YoY +28.08%</span>
         </div>
         <div style="height:220px;"><canvas id="ovWorthChart"></canvas></div>
       </div>
@@ -270,26 +299,16 @@
       </div>
     </div>
 
-    <!-- Annual Tax & Insurance Summary + Effective Tax -->
+    <!-- Simplified Annual Tax & Insurance Summary (Removed confusing pre-withheld box) -->
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">🛡️ 年度保險、稅金與固定大額支出總覽</div>
-          <div class="card-sub">自動加總選定年度 1–12 月帳務；下方可選填「薪資已預扣所得稅總額」試算全年實質稅負</div>
+          <div class="card-title">🛡️ 年度稅金、保險與教育支出總覽（由每月記帳自動彙總）</div>
+          <div class="card-sub">呈現該年度實際繳納之汽機房稅/所得稅補繳、人身保險、退稅入帳與學費才藝</div>
         </div>
         <div style="font-weight:700;color:#fbbf24;" id="ov-tax-total"></div>
       </div>
-      <div class="kpi-grid" id="ov-tax-grid"></div>
-      <div style="background:#0a1020;border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-        <div>
-          <div style="font-size:12.5px;font-weight:700;color:#93c5fd;">📑 所得稅實質總覽（純年度報表分析，不影響每月實領現金流）</div>
-          <div style="font-size:11.5px;color:var(--muted);" id="ov-eff-tax-formula">全年實質所得稅 ＝ 薪資預扣總額 ＋ 補繳所得稅 － 退稅入帳</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:12px;color:var(--muted);">全年薪資預扣稅額：</span>
-          <input type="number" id="ov-withheld-tax" style="width:130px;" placeholder="選填參考" onchange="saveWithheldTax()" />
-        </div>
-      </div>
+      <div class="kpi-grid" id="ov-tax-grid" style="margin-bottom:0;"></div>
     </div>
   </div>
 
@@ -297,17 +316,17 @@
   <div id="tab-ledger" class="hidden">
     <div class="sub-bar">
       <div class="sub-pills">
-        <button class="btn btn-primary" id="sub-btn-monthly" onclick="switchLedgerSub('monthly')">📅 月度結帳與日常記帳</button>
+        <button class="btn btn-primary" id="sub-btn-monthly" onclick="switchLedgerSub('monthly')">📅 月度結帳與信用卡記帳</button>
         <button class="btn" id="sub-btn-history" onclick="switchLedgerSub('history')">🔍 歷史消費查詢庫 (<span id="tx-count-badge">349</span>)</button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="closing-month-bar">
         <span style="color:var(--muted);font-size:12.5px;">結帳月份：</span>
-        <input type="month" id="closing-ym" value="2026-11" onchange="renderClosing()" />
-        <button class="btn btn-success" onclick="saveCurrentClosing()">💾 儲存本月結帳</button>
+        <select id="closing-ym" onchange="renderClosing()"></select>
+        <button class="btn btn-success" onclick="saveCurrentClosing()">💾 儲存並覆蓋本月結帳</button>
       </div>
     </div>
 
-    <!-- Sub 1: Monthly Closing + Daily Quick Entry -->
+    <!-- Sub 1: Monthly Closing + Inline Card Entry -->
     <div id="ledger-sub-monthly">
       <div class="kpi-grid-3" id="cl-kpis"></div>
 
@@ -315,35 +334,34 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">💵 本月實領收入與股息（實領入帳制）</div>
-            <div class="card-sub">薪資請填實際入帳金額；7 月退稅請填於「退稅入帳」，不混入年終/獎金</div>
+            <div class="card-title">💵 本月實領收入與股息</div>
+            <div class="card-sub">薪資填實際入帳金額；退稅獨立填入「退稅入帳」</div>
           </div>
           <div style="font-weight:700;color:#34d399;" id="cl-inc-sum"></div>
         </div>
-        <div class="kpi-grid" style="grid-template-columns:repeat(6,1fr);">
+        <div class="kpi-grid" style="grid-template-columns:repeat(6,1fr);margin-bottom:0;">
           <div><div class="kpi-label">Leo 薪資 (實領)</div><input type="number" id="in-leo-sal" style="width:100%" onchange="recalcClosing()" /></div>
           <div><div class="kpi-label">丁丁 薪資 (實領)</div><input type="number" id="in-dd-sal" style="width:100%" onchange="recalcClosing()" /></div>
-          <div><div class="kpi-label">年終 / 獎金 / 補助</div><input type="number" id="in-bonus" style="width:100%" onchange="recalcClosing()" /></div>
-          <div><div class="kpi-label c-blue">退稅入帳 (獨立)</div><input type="number" id="in-tax-refund" style="width:100%" onchange="recalcClosing()" /></div>
-          <div><div class="kpi-label">股票已實現損益</div><input type="number" id="in-stock" style="width:100%" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label">年終 / 獎金</div><input type="number" id="in-bonus" style="width:100%" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label c-blue">退稅入帳</div><input type="number" id="in-tax-refund" style="width:100%" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label">股票已實現</div><input type="number" id="in-stock" style="width:100%" onchange="recalcClosing()" /></div>
           <div><div class="kpi-label">ETF / 個股股息</div><input type="number" id="in-div" style="width:100%" onchange="recalcClosing()" /></div>
         </div>
       </div>
 
-      <!-- Cash Wallet Rollover System -->
+      <!-- Cash Wallet Rollover System (Guaranteed Zero Double Counting) -->
       <div class="card wallet-box">
         <div class="card-header">
           <div>
-            <div class="card-title">👛 家用現金錢包（結轉制 ＋ 月底實盤校準）</div>
-            <div class="card-sub">ATM 領現為內部移轉不算支出；實際花費與月底盤點差額才計入本月現金生活費，月底餘額自動結轉下月</div>
+            <div class="card-title">👛 家用現金錢包（結轉制，絕不重複計算現金支出）</div>
+            <div class="card-sub">公式：本月現金生活費 ＝ 起始現金 ＋ ATM提領 － 月底實盤餘額（已記現金明細僅作分類統計，不會重複加總）</div>
           </div>
           <div style="font-weight:800;color:#34d399;" id="wallet-real-exp-badge"></div>
         </div>
-        <div class="kpi-grid">
+        <div class="kpi-grid" style="margin-bottom:10px;">
           <div class="kpi" style="margin:0;">
             <div class="kpi-label">① 本月起始現金（上月結轉）</div>
             <input type="number" id="w-start" style="width:100%;font-weight:700;" onchange="recalcClosing()" />
-            <div class="kpi-note">首月可手動設定預設餘額</div>
           </div>
           <div class="kpi green" style="margin:0;">
             <div class="kpi-label">② 本月 ATM 提領（內部移轉）</div>
@@ -355,87 +373,91 @@
             </div>
           </div>
           <div class="kpi red" style="margin:0;">
-            <div class="kpi-label">③ 已記現金明細消費</div>
+            <div class="kpi-label">③ 本月已記現金明細（分類用）</div>
             <div class="kpi-val c-red" id="w-recorded-spent">NT$ 0</div>
-            <div class="kpi-note">來自下方付款選「現金」之明細</div>
+            <div class="kpi-note">僅供圓餅圖分類，不重複計費</div>
           </div>
           <div class="kpi amber" style="margin:0;">
-            <div class="kpi-label">④ 推算應剩 / 月底實盤餘額</div>
-            <div style="font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:4px;" id="w-expected-end">推算應剩：NT$ 0</div>
-            <input type="number" id="w-actual-end" style="width:100%;" placeholder="月底實盤餘額（選填）" onchange="recalcClosing()" />
-            <div class="kpi-note" id="w-unrecorded-note">留空則直接結轉推算餘額</div>
+            <div class="kpi-label">④ 月底實盤餘額（自動結轉下月）</div>
+            <div style="font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:3px;" id="w-expected-end">推算應剩：NT$ 0</div>
+            <input type="number" id="w-actual-end" style="width:100%;" placeholder="填月底實際剩餘現金" onchange="recalcClosing()" />
+            <div class="kpi-note" id="w-unrecorded-note"></div>
           </div>
         </div>
-      </div>
-
-      <!-- Quick Daily Entry + Co-op Bank Transfer -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">⚡ 隨手記一筆（零錢現金 / $1,000+ 大額 / 合庫免手續費匯款 / 信用卡明細）</div>
-            <div class="card-sub">新增後自動歸入對應管道並即時更新下方信用卡、匯款或現金錢包統計（含同月同金額防重複提醒）</div>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:130px 115px 1fr 110px 135px 95px;gap:8px;align-items:center;">
-          <input type="date" id="q-date" />
-          <select id="q-cat">
+        <!-- Inline Cash Detail Entry -->
+        <div class="cc-inline-form">
+          <select id="cash-cat">
             <option value="美食餐飲">🍽️ 美食餐飲</option>
             <option value="日常採買">🛒 日常採買</option>
             <option value="親子育兒">👶 親子育兒</option>
             <option value="休閒娛樂">🎡 休閒娛樂</option>
-            <option value="交通養車">🚗 交通養車</option>
-            <option value="房貸住居">🏠 房貸住居</option>
-            <option value="稅金/保險">🛡️ 稅金/保險</option>
-            <option value="醫療保健">🏥 醫療保健</option>
             <option value="人情紅包">🧧 人情紅包</option>
           </select>
-          <input type="text" id="q-item" placeholder="消費項目（例：原燒、Costco、佳盈月費）" />
-          <input type="number" id="q-amt" placeholder="金額" />
-          <select id="q-pay">
-            <option value="現金">💵 現金</option>
-            <option value="合庫匯款">🏦 合庫匯款(免手續費)</option>
-            <option value="玉山卡">💳 玉山卡</option>
-            <option value="富邦_L">💳 富邦_L</option>
-            <option value="富邦(costco)">💳 富邦(costco)</option>
-            <option value="聯邦">💳 聯邦卡</option>
-            <option value="國泰卡">💳 國泰卡</option>
-            <option value="星展">💳 星展卡</option>
-            <option value="中信卡">💳 中信卡</option>
-          </select>
-          <button class="btn btn-primary" onclick="addQuickTx()">＋ 新增</button>
+          <input type="text" id="cash-item" placeholder="現金大額明細備註（選填，例如：菜市場、剪頭髮）" />
+          <input type="number" id="cash-amt" placeholder="金額" />
+          <button class="btn btn-primary" onclick="addInlineTx('現金', 'cash')">＋ 記現金</button>
         </div>
-        <div id="cl-month-tx-list" style="margin-top:12px;"></div>
+        <div id="cash-tx-tags" style="margin-top:8px;"></div>
       </div>
 
-      <!-- Fixed Bills & 7 Credit Cards -->
+      <!-- 2-Column Main Closing: Left = Credit Cards (Inline Entry), Right = Bank Transfers & Auto-Debit Fixed -->
       <div class="grid-2">
+        <!-- Left: 6 Credit Cards with Inline Detail Entry -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🏠 固定住居、學費與稅保支出</div>
-            <div class="card-sub">水費、電費已納入玉山卡扣繳，僅作備忘不重複加總</div>
-          </div>
-          <div class="grid-2">
-            <div><div class="kpi-label">房貸月繳</div><input type="number" id="ex-mortgage" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">社區管理費</div><input type="number" id="ex-mgmt" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">天然氣費</div><input type="number" id="ex-gas" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">停車費</div><input type="number" id="ex-parking" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">佳盈 / 吉得堡學費</div><input type="number" id="ex-cram" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">鋼琴 / 心算才藝</div><input type="number" id="ex-piano" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">牙齒矯正</div><input type="number" id="ex-braces" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">汽機房保險 / 稅金</div><input type="number" id="ex-cartax" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">人身保險費</div><input type="number" id="ex-ins" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">人情紅包支出</div><input type="number" id="ex-hb" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label">合庫 / 銀行匯款總額</div><input type="number" id="ex-transfer" style="width:100%" onchange="recalcClosing()" /></div>
-            <div><div class="kpi-label" style="color:#64748b;">水電費備忘 (含於玉山卡)</div><input type="number" id="ex-water-elec" style="width:100%;color:#64748b;" onchange="recalcClosing()" /></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">💳 7 張信用卡月中結帳帳單</div>
-            <div class="card-sub">填入本期帳單實繳總額；下方自動顯示該卡已登錄之大額明細</div>
+            <div>
+              <div class="card-title">💳 信用卡帳單與卡片內直接記明細</div>
+              <div class="card-sub">填入本期帳單總額，並可直接在各卡下方登錄 $1,000+ 大額或水電費（免重選卡片，不重複加總帳單）</div>
+            </div>
           </div>
           <div id="cl-cards-list"></div>
+        </div>
+
+        <!-- Right: Co-op Transfer (Inline) + Independent Fixed Auto-Debit -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🏦 合庫 / 銀行匯款（含匯款明細展開）</div>
+                <div class="card-sub">登錄匯款明細（如學費、濾心、網購轉帳），可自動加總或手動微調本月匯款總額</div>
+              </div>
+              <input type="number" id="ex-transfer" style="width:125px;text-align:right;font-weight:700;" onchange="recalcClosing()" />
+            </div>
+            <div class="cc-inline-form">
+              <select id="tr-cat">
+                <option value="親子育兒">👶 親子育兒</option>
+                <option value="日常採買">🛒 日常採買</option>
+                <option value="休閒娛樂">🎡 休閒娛樂</option>
+                <option value="美食餐飲">🍽️ 美食餐飲</option>
+                <option value="稅金/保險">🛡️ 稅金/保險</option>
+              </select>
+              <input type="text" id="tr-item" placeholder="匯款項目（例：佳盈學費、濾心）" />
+              <input type="number" id="tr-amt" placeholder="金額" />
+              <button class="btn btn-primary" onclick="addInlineTx('合庫匯款', 'tr')">＋ 匯款</button>
+            </div>
+            <div id="tr-tx-tags" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🏠 銀行直接扣款 / 獨立固定支出</div>
+                <div class="card-sub">僅列「未刷卡、未走匯款」之固定扣款（水電費請直接記在玉山卡內，避免重複）</div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div><div class="kpi-label">房貸月繳 (合庫扣款)</div><input type="number" id="ex-mortgage" style="width:100%" onchange="recalcClosing()" /></div>
+              <div><div class="kpi-label">社區管理費</div><input type="number" id="ex-mgmt" style="width:100%" onchange="recalcClosing()" /></div>
+              <div><div class="kpi-label">天然氣費</div><input type="number" id="ex-gas" style="width:100%" onchange="recalcClosing()" /></div>
+              <div><div class="kpi-label">停車費</div><input type="number" id="ex-parking" style="width:100%" onchange="recalcClosing()" /></div>
+              <div><div class="kpi-label">佳盈 / 吉得堡學費</div><input type="number" id="ex-cram" style="width:100%" onchange="recalcClosing()" /></div>
+              <div><div class="kpi-label">鋼琴 / 心算才藝</div><input type="number" id="ex-piano" style="width:100%" onchange="recalcClosing()" /></div>
+              <div><div class="kpi-label">牙齒矯正</div><input type="number" id="ex-braces" style="width:100%" onchange="recalcClosing()" /></div>
+              <div><div class="kpi-label">汽機房保險 / 稅金</div><input type="number" id="ex-cartax" style="width:100%" onchange="recalcClosing()" /></div>
+              <div><div class="kpi-label">人身保險費</div><input type="number" id="ex-ins" style="width:100%" onchange="recalcClosing()" /></div>
+              <div><div class="kpi-label">人情紅包支出</div><input type="number" id="ex-hb" style="width:100%" onchange="recalcClosing()" /></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -480,8 +502,27 @@
     </div>
   </div>
 
-  <!-- TAB 3: ASSETS, STOCKS, RSU & MORTGAGE -->
+  <!-- TAB 3: ASSETS, STOCKS, RSU & 360-PERIOD MORTGAGE -->
   <div id="tab-assets" class="hidden">
+    <!-- Preserved 3-Step Asset Check Workflow -->
+    <div class="step-banner">
+      <div class="step-card">
+        <div class="step-num">步驟 1 · 銀行與台股</div>
+        <div style="font-weight:700;font-size:13.5px;">更新 10 間銀行餘額與台股現值</div>
+        <div style="font-size:11.5px;color:var(--muted);">月底核對網銀餘額並按「更新資產」，即時同步至總覽淨資產</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">步驟 2 · 美股 RSU 矩陣</div>
+        <div style="font-weight:700;font-size:13.5px;">核對授予 × 解鎖股數與匯率</div>
+        <div style="font-size:11.5px;color:var(--muted);">自動區分「已解鎖可賣」與「未解鎖待歸屬」台幣估值</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">步驟 3 · 30年房貸 360 期</div>
+        <div style="font-weight:700;font-size:13.5px;">追蹤第 75 期起本金利息明細</div>
+        <div style="font-size:11.5px;color:var(--muted);">依 2026/11/24 第 75 期（2.188%）推算全 30 年各年度期數</div>
+      </div>
+    </div>
+
     <div class="kpi-grid" id="ast-kpis"></div>
 
     <div class="grid-2">
@@ -489,7 +530,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">🏦 10 間獨立銀行與現金部位盤點</div>
+            <div class="card-title">🏦 步驟 1：10 間獨立銀行與現金部位盤點</div>
             <div class="card-sub">對齊 2026-09 完整盤點基準，可直接修改最新餘額並儲存</div>
           </div>
           <button class="btn btn-primary" onclick="saveBanksAndStocks()">💾 更新資產</button>
@@ -497,7 +538,7 @@
         <div id="banks-list"></div>
       </div>
 
-      <!-- Stocks & Mortgage -->
+      <!-- Stocks & Mortgage Controls -->
       <div>
         <div class="card">
           <div class="card-header">
@@ -513,12 +554,12 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">🏡 合庫房貸動態利率與提前還本試算</div>
-              <div class="card-sub">對齊 2026-10 房貸餘額 NT$ 5,098,146（利率 2.188%）</div>
+              <div class="card-title">🏡 合庫房貸參數與提前還本試算（30年 / 360期）</div>
+              <div class="card-sub">精準錨定 2026/11/24 第 75 期：本金 13,596 / 利息 9,296 / 餘額 5,084,550</div>
             </div>
           </div>
           <div class="grid-3">
-            <div><div class="kpi-label">目前房貸餘額</div><input type="number" id="mg-bal" style="width:100%" onchange="renderMortgage()" /></div>
+            <div><div class="kpi-label">第 75 期後餘額</div><input type="number" id="mg-bal" style="width:100%" onchange="renderMortgage()" /></div>
             <div><div class="kpi-label">年利率 (%)</div><input type="number" step="0.001" id="mg-rate" style="width:100%" onchange="renderMortgage()" /></div>
             <div><div class="kpi-label">模擬單筆提前還本</div><input type="number" id="mg-extra" value="0" style="width:100%" onchange="renderMortgage()" /></div>
           </div>
@@ -531,7 +572,7 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">🇺🇸 美股 RSU「授予年度 × 解鎖年度」疊加矩陣表</div>
+          <div class="card-title">🇺🇸 步驟 2：美股 RSU「授予年度 × 解鎖年度」疊加矩陣表</div>
           <div class="card-sub">填入股數與最新 GRMN 股價（USD）及匯率，自動區分「已解鎖可賣」與「未解鎖待歸屬」</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -543,9 +584,32 @@
       </div>
       <div class="table-wrap" id="rsu-matrix-wrap"></div>
     </div>
+
+    <!-- NEW: 30-Year (360-Period) Mortgage Schedule with Year Dropdown -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📅 步驟 3：合庫房貸 30 年（360 期）逐期還款明細表</div>
+          <div class="card-sub">基準點：2026/11/24 第 75 期（月繳 NT$ 22,892｜本金 13,596｜利息 9,296｜餘額 5,084,550）</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12.5px;color:var(--muted);">選擇年份：</span>
+          <select id="mg-year-sel" onchange="renderMortgageSchedule()"></select>
+        </div>
+      </div>
+      <div id="mg-year-summary" style="margin-bottom:10px;font-size:12.5px;color:#93c5fd;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>期數</th><th>繳款日</th><th class="num">月繳總額</th><th class="num">償還本金</th><th class="num">房貸利息</th><th class="num">本金佔比</th><th class="num">剩餘本金餘額</th></tr>
+          </thead>
+          <tbody id="mg-schedule-tbody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
-  <!-- TAB 4: KIDS ZONE (V3 DUAL SUB-TABS) -->
+  <!-- TAB 4: KIDS ZONE (UNCHANGED AS REQUESTED) -->
   <div id="tab-kids" class="hidden">
     <div class="sub-bar">
       <div class="sub-pills">
@@ -567,7 +631,6 @@
       </div>
     </div>
 
-    <!-- Kids Sub 1: Investment Assets -->
     <div id="kids-sub-invest">
       <div class="kpi-grid" id="kids-kpis"></div>
       <div class="card">
@@ -594,11 +657,8 @@
       </div>
     </div>
 
-    <!-- Kids Sub 2: Hongbao Book -->
     <div id="kids-sub-hongbao" class="hidden">
       <div class="kpi-grid" id="hb-summary-kpis"></div>
-
-      <!-- Historical 2019-2026 Table -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -621,8 +681,6 @@
           </table>
         </div>
       </div>
-
-      <!-- Yearly Hongbao Detail + Add Form (Brother / Sister / Out) -->
       <div class="card">
         <div class="card-header">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -660,11 +718,10 @@
       <div class="card-header">
         <div>
           <div class="card-title">☁️ Google 試算表雲端資料庫雙向同步（夫妻雙機共用）</div>
-          <div class="card-sub">貼上您的 Google Apps Script 執行網址後，按「推送至雲端」即可將完整 349 筆對齊資料寫入試算表</div>
+          <div class="card-sub">已預填您的新試算表 Apps Script 網址，按下推送即可寫入分段 AppDB 與月度彙總</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-success" onclick="downloadSelfHtml()">⬇️ 下載此網頁獨立 HTML 檔 (index.html)</button>
-          <button class="btn" onclick="copyGasCode()">📋 複製 Code.gs</button>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -679,12 +736,12 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">📦 本機備份與 6 分頁 Excel (.xlsx) 匯出</div>
+          <div class="card-title">📦 本機備份與 Excel (.xlsx) 匯出</div>
           <div class="card-sub">支援隨時匯出標準 Excel 報表或 JSON 完整備份檔</div>
         </div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-success" onclick="exportExcel()">📊 匯出 6 工作表 Excel (.xlsx)</button>
+        <button class="btn btn-success" onclick="exportExcel()">📊 匯出 Excel (.xlsx)</button>
         <button class="btn btn-primary" onclick="exportJson()">⬇️ 匯出 JSON 完整備份</button>
         <label class="btn" style="cursor:pointer;">
           📂 匯入 JSON 還原
@@ -700,6 +757,7 @@
 
 <script>
 const STORAGE_KEY = 'family_cfo_v46_aligned';
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzoa2LXRZwXmxrOAKsAzO0oV8MWVTMOzbYTPGrfASJTTEwQ59owo6r8l2NGhCnKK6p6GA/exec';
 
 const ALIGNED_TX = [{"y": 2026, "m": 1, "d": "2026-01-15", "cat": "親子育兒", "item": "阿珠媽生日", "amt": 5000, "pay": "信用卡", "who": "Leo", "id": "tx_1"}, {"y": 2026, "m": 1, "d": "2026-01-15", "cat": "美食餐飲", "item": "娟豆腐", "amt": 1608, "pay": "信用卡", "who": "Leo", "id": "tx_2"}, {"y": 2026, "m": 1, "d": "2026-01-15", "cat": "美食餐飲", "item": "遠雄", "amt": 1293, "pay": "信用卡", "who": "Leo", "id": "tx_3"}, {"y": 2026, "m": 1, "d": "2026-01-15", "cat": "美食餐飲", "item": "義大豬排飯", "amt": 1388, "pay": "信用卡", "who": "Leo", "id": "tx_4"}, {"y": 2026, "m": 1, "d": "2026-01-15", "cat": "日常採買", "item": "衣服", "amt": 2241, "pay": "信用卡", "who": "Leo", "id": "tx_5"}, {"y": 2026, "m": 1, "d": "2026-01-15", "cat": "休閒娛樂", "item": "遊戲片", "amt": 1790, "pay": "信用卡", "who": "Leo", "id": "tx_6"}, {"y": 2026, "m": 1, "d": "2026-01-15", "cat": "休閒娛樂", "item": "樂高", "amt": 1526, "pay": "信用卡", "who": "Leo", "id": "tx_7"}, {"y": 2026, "m": 1, "d": "2026-01-15", "cat": "休閒娛樂", "item": "鈴鹿樂園", "amt": 1460, "pay": "信用卡", "who": "Leo", "id": "tx_8"}, {"y": 2026, "m": 1, "d": "2026-01-15", "cat": "休閒娛樂", "item": "義大", "amt": 7564, "pay": "信用卡", "who": "Leo", "id": "tx_9"}, {"y": 2026, "m": 2, "d": "2026-02-15", "cat": "親子育兒", "item": "佳盈2月月費", "amt": 8229, "pay": "合庫匯款", "who": "Leo", "id": "tx_10"}, {"y": 2026, "m": 2, "d": "2026-02-15", "cat": "親子育兒", "item": "佳盈3月月費", "amt": 11150, "pay": "合庫匯款", "who": "Leo", "id": "tx_11"}, {"y": 2026, "m": 2, "d": "2026-02-15", "cat": "親子育兒", "item": "佳盈註冊費", "amt": 12000, "pay": "合庫匯款", "who": "Leo", "id": "tx_12"}, {"y": 2026, "m": 2, "d": "2026-02-15", "cat": "美食餐飲", "item": "原燒", "amt": 2173, "pay": "信用卡", "who": "Leo", "id": "tx_13"}, {"y": 2026, "m": 2, "d": "2026-02-15", "cat": "美食餐飲", "item": "遠雄", "amt": 1499, "pay": "信用卡", "who": "Leo", "id": "tx_14"}, {"y": 2026, "m": 2, "d": "2026-02-15", "cat": "日常採買", "item": "加油", "amt": 920, "pay": "信用卡", "who": "Leo", "id": "tx_15"}, {"y": 2026, "m": 2, "d": "2026-02-15", "cat": "日常採買", "item": "costco", "amt": 2515, "pay": "富邦(costco)", "who": "Leo", "id": "tx_16"}, {"y": 2026, "m": 2, "d": "2026-02-15", "cat": "休閒娛樂", "item": "聖誕節禮物", "amt": 946, "pay": "信用卡", "who": "Leo", "id": "tx_17"}, {"y": 2026, "m": 2, "d": "2026-02-15", "cat": "休閒娛樂", "item": "ZA", "amt": 1390, "pay": "信用卡", "who": "Leo", "id": "tx_18"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "親子育兒", "item": "家長會", "amt": 2000, "pay": "信用卡", "who": "Leo", "id": "tx_19"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "親子育兒", "item": "妹延拖", "amt": 5880, "pay": "合庫匯款", "who": "Leo", "id": "tx_20"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "親子育兒", "item": "佳盈(4)", "amt": 10800, "pay": "合庫匯款", "who": "Leo", "id": "tx_21"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "親子育兒", "item": "雨果", "amt": 5459, "pay": "信用卡", "who": "Leo", "id": "tx_22"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "親子育兒", "item": "醫美", "amt": 12000, "pay": "信用卡", "who": "Leo", "id": "tx_23"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "親子育兒", "item": "學費", "amt": 1510, "pay": "合庫匯款", "who": "Leo", "id": "tx_24"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "親子育兒", "item": "餐費", "amt": 360, "pay": "信用卡", "who": "Leo", "id": "tx_25"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "美食餐飲", "item": "萬客", "amt": 1106, "pay": "信用卡", "who": "Leo", "id": "tx_26"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "美食餐飲", "item": "燒瓶子", "amt": 1790, "pay": "信用卡", "who": "Leo", "id": "tx_27"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "美食餐飲", "item": "遠雄", "amt": 1298, "pay": "信用卡", "who": "Leo", "id": "tx_28"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "美食餐飲", "item": "老井", "amt": 3760, "pay": "信用卡", "who": "Leo", "id": "tx_29"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "美食餐飲", "item": "遠雄", "amt": 1083, "pay": "信用卡", "who": "Leo", "id": "tx_30"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "日常採買", "item": "costco", "amt": 2224, "pay": "富邦(costco)", "who": "Leo", "id": "tx_31"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "日常採買", "item": "愛迪達", "amt": 5315, "pay": "信用卡", "who": "Leo", "id": "tx_32"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "休閒娛樂", "item": "妹校外", "amt": 1909, "pay": "信用卡", "who": "Leo", "id": "tx_33"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "休閒娛樂", "item": "機台", "amt": 1500, "pay": "信用卡", "who": "Leo", "id": "tx_34"}, {"y": 2026, "m": 3, "d": "2026-03-15", "cat": "休閒娛樂", "item": "台中住宿", "amt": 3662, "pay": "信用卡", "who": "Leo", "id": "tx_35"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "親子育兒", "item": "哥哥學費", "amt": 1472, "pay": "合庫匯款", "who": "Leo", "id": "tx_36"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "親子育兒", "item": "吉的堡", "amt": 10000, "pay": "合庫匯款", "who": "Leo", "id": "tx_37"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "親子育兒", "item": "員旅", "amt": 6931, "pay": "信用卡", "who": "Leo", "id": "tx_38"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "親子育兒", "item": "牌照稅", "amt": 7120, "pay": "信用卡", "who": "Leo", "id": "tx_39"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "美食餐飲", "item": "島語", "amt": 1000, "pay": "信用卡", "who": "Leo", "id": "tx_40"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "美食餐飲", "item": "美食餐飲", "amt": 1067, "pay": "信用卡", "who": "Leo", "id": "tx_41"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "美食餐飲", "item": "遠雄", "amt": 1176, "pay": "信用卡", "who": "Leo", "id": "tx_42"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "日常採買", "item": "Lativ", "amt": 1187, "pay": "信用卡", "who": "Leo", "id": "tx_43"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "休閒娛樂", "item": "林志傑", "amt": 2672, "pay": "信用卡", "who": "Leo", "id": "tx_44"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "休閒娛樂", "item": "民宿", "amt": 11000, "pay": "信用卡", "who": "Leo", "id": "tx_45"}, {"y": 2026, "m": 4, "d": "2026-04-15", "cat": "休閒娛樂", "item": "電影", "amt": 1322, "pay": "信用卡", "who": "Leo", "id": "tx_46"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "親子育兒", "item": "房屋稅", "amt": 3121, "pay": "信用卡", "who": "Leo", "id": "tx_47"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "親子育兒", "item": "暑期報名費", "amt": 6000, "pay": "信用卡", "who": "Leo", "id": "tx_48"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "美食餐飲", "item": "原燒", "amt": 4458, "pay": "信用卡", "who": "Leo", "id": "tx_49"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "日常採買", "item": "保養輪胎", "amt": 19245, "pay": "信用卡", "who": "Leo", "id": "tx_50"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "日常採買", "item": "costco", "amt": 6368, "pay": "富邦(costco)", "who": "Leo", "id": "tx_51"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "日常採買", "item": "床包", "amt": 1584, "pay": "信用卡", "who": "Leo", "id": "tx_52"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "日常採買", "item": "妹書包", "amt": 3380, "pay": "信用卡", "who": "Leo", "id": "tx_53"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "日常採買", "item": "猛建樂", "amt": 11000, "pay": "信用卡", "who": "Leo", "id": "tx_54"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "休閒娛樂", "item": "逗點", "amt": 8800, "pay": "信用卡", "who": "Leo", "id": "tx_55"}, {"y": 2026, "m": 5, "d": "2026-05-15", "cat": "休閒娛樂", "item": "電影", "amt": 481, "pay": "信用卡", "who": "Leo", "id": "tx_56"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "親子育兒", "item": "所得稅", "amt": 32714, "pay": "信用卡", "who": "Leo", "id": "tx_57"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "美食餐飲", "item": "島語", "amt": 4043, "pay": "信用卡", "who": "Leo", "id": "tx_58"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "美食餐飲", "item": "火鍋", "amt": 1319, "pay": "信用卡", "who": "Leo", "id": "tx_59"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "美食餐飲", "item": "涮乃葉", "amt": 3329, "pay": "信用卡", "who": "Leo", "id": "tx_60"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "日常採買", "item": "costco", "amt": 4094, "pay": "富邦(costco)", "who": "Leo", "id": "tx_61"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "日常採買", "item": "Costco", "amt": 2702, "pay": "富邦(costco)", "who": "Leo", "id": "tx_62"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "日常採買", "item": "濾心", "amt": 1450, "pay": "合庫匯款", "who": "Leo", "id": "tx_63"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "日常採買", "item": "冷氣", "amt": 35000, "pay": "信用卡", "who": "Leo", "id": "tx_64"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "休閒娛樂", "item": "床包", "amt": 1768, "pay": "信用卡", "who": "Leo", "id": "tx_65"}, {"y": 2026, "m": 6, "d": "2026-06-15", "cat": "休閒娛樂", "item": "內衣", "amt": 4460, "pay": "信用卡", "who": "Leo", "id": "tx_66"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "親子育兒", "item": "燃料稅", "amt": 4800, "pay": "信用卡", "who": "Leo", "id": "tx_67"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "親子育兒", "item": "火災險", "amt": 1939, "pay": "信用卡", "who": "Leo", "id": "tx_68"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "美食餐飲", "item": "西堤", "amt": 2401, "pay": "信用卡", "who": "Leo", "id": "tx_69"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "美食餐飲", "item": "老師吃飯", "amt": 1300, "pay": "信用卡", "who": "Leo", "id": "tx_70"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "日常採買", "item": "吸塵器", "amt": 1322, "pay": "信用卡", "who": "Leo", "id": "tx_71"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "日常採買", "item": "costco", "amt": 1045, "pay": "富邦(costco)", "who": "Leo", "id": "tx_72"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "日常採買", "item": "猛健樂", "amt": 12500, "pay": "信用卡", "who": "Leo", "id": "tx_73"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "日常採買", "item": "HASA訂金", "amt": 5000, "pay": "信用卡", "who": "Leo", "id": "tx_74"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "休閒娛樂", "item": "游泳", "amt": 9500, "pay": "合庫匯款", "who": "Leo", "id": "tx_75"}, {"y": 2026, "m": 7, "d": "2026-07-15", "cat": "休閒娛樂", "item": "世足賽", "amt": 1750, "pay": "信用卡", "who": "Leo", "id": "tx_76"}, {"y": 2026, "m": 8, "d": "2026-08-15", "cat": "親子育兒", "item": "汽車保險", "amt": 6231, "pay": "信用卡", "who": "Leo", "id": "tx_77"}, {"y": 2026, "m": 8, "d": "2026-08-15", "cat": "美食餐飲", "item": "燒肉同話", "amt": 2288, "pay": "信用卡", "who": "Leo", "id": "tx_78"}, {"y": 2026, "m": 8, "d": "2026-08-15", "cat": "日常採買", "item": "濾心", "amt": 800, "pay": "合庫匯款", "who": "Leo", "id": "tx_79"}, {"y": 2026, "m": 8, "d": "2026-08-15", "cat": "日常採買", "item": "costco", "amt": 2733, "pay": "富邦(costco)", "who": "Leo", "id": "tx_80"}, {"y": 2026, "m": 8, "d": "2026-08-15", "cat": "日常採買", "item": "鞋墊訂金", "amt": 3000, "pay": "合庫匯款", "who": "Leo", "id": "tx_81"}, {"y": 2026, "m": 8, "d": "2026-08-15", "cat": "休閒娛樂", "item": "麗寶樂園", "amt": 10499, "pay": "信用卡", "who": "Leo", "id": "tx_82"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "親子育兒", "item": "哥註冊", "amt": 1626, "pay": "合庫匯款", "who": "Leo", "id": "tx_83"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "親子育兒", "item": "妹註冊", "amt": 1710, "pay": "合庫匯款", "who": "Leo", "id": "tx_84"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "美食餐飲", "item": "甕仔雞", "amt": 1770, "pay": "信用卡", "who": "Leo", "id": "tx_85"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "美食餐飲", "item": "黑澀鍋", "amt": 1100, "pay": "信用卡", "who": "Leo", "id": "tx_86"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "美食餐飲", "item": "海底撈", "amt": 2349, "pay": "信用卡", "who": "Leo", "id": "tx_87"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "美食餐飲", "item": "壽司郎", "amt": 1000, "pay": "信用卡", "who": "Leo", "id": "tx_88"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "日常採買", "item": "Shokz", "amt": 5990, "pay": "信用卡", "who": "Leo", "id": "tx_89"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "日常採買", "item": "HASA", "amt": 58800, "pay": "信用卡", "who": "Leo", "id": "tx_90"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "日常採買", "item": "孝親濾心", "amt": 1950, "pay": "合庫匯款", "who": "Leo", "id": "tx_91"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "日常採買", "item": "Costco", "amt": 4795, "pay": "富邦(costco)", "who": "Leo", "id": "tx_92"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "日常採買", "item": "屁孩", "amt": 1136, "pay": "信用卡", "who": "Leo", "id": "tx_93"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "日常採買", "item": "鞋墊", "amt": 3500, "pay": "合庫匯款", "who": "Leo", "id": "tx_94"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "日常採買", "item": "NB鞋", "amt": 4504, "pay": "信用卡", "who": "Leo", "id": "tx_95"}, {"y": 2026, "m": 9, "d": "2026-09-15", "cat": "日常採買", "item": "哥哥腳踏車", "amt": 3500, "pay": "信用卡", "who": "Leo", "id": "tx_96"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "親子育兒", "item": "Jason滿月", "amt": 600, "pay": "信用卡", "who": "Leo", "id": "tx_97"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "美食餐飲", "item": "黑澀鍋", "amt": 1725, "pay": "信用卡", "who": "Leo", "id": "tx_98"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "美食餐飲", "item": "薑母鴨", "amt": 1500, "pay": "信用卡", "who": "Leo", "id": "tx_99"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "美食餐飲", "item": "火鍋", "amt": 1153, "pay": "信用卡", "who": "Leo", "id": "tx_100"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "美食餐飲", "item": "遠雄吃飯", "amt": 1195, "pay": "信用卡", "who": "Leo", "id": "tx_101"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "美食餐飲", "item": "美食餐飲", "amt": 1135, "pay": "信用卡", "who": "Leo", "id": "tx_102"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "日常採買", "item": "直排輪", "amt": 3580, "pay": "信用卡", "who": "Leo", "id": "tx_103"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "日常採買", "item": "Costco", "amt": 4579, "pay": "富邦(costco)", "who": "Leo", "id": "tx_104"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "日常採買", "item": "衣服", "amt": 4005, "pay": "信用卡", "who": "Leo", "id": "tx_105"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "休閒娛樂", "item": "社團", "amt": 1780, "pay": "信用卡", "who": "Leo", "id": "tx_106"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "休閒娛樂", "item": "休閒娛樂", "amt": 1870, "pay": "信用卡", "who": "Leo", "id": "tx_107"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "休閒娛樂", "item": "麻將", "amt": 1620, "pay": "信用卡", "who": "Leo", "id": "tx_108"}, {"y": 2026, "m": 10, "d": "2026-10-15", "cat": "休閒娛樂", "item": "Bigbang", "amt": 16760, "pay": "信用卡", "who": "Leo", "id": "tx_109"}, {"y": 2026, "m": 11, "d": "2026-11-15", "cat": "日常採買", "item": "車衣", "amt": 1560, "pay": "信用卡", "who": "Leo", "id": "tx_110"}, {"y": 2026, "m": 11, "d": "2026-11-15", "cat": "休閒娛樂", "item": "露營", "amt": 13469, "pay": "信用卡", "who": "Leo", "id": "tx_111"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "交通養車", "item": "交通養車", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_112"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "美食餐飲", "item": "萬客什鍋", "amt": 1004, "pay": "信用卡", "who": "Leo", "id": "tx_113"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "美食餐飲", "item": "原燒", "amt": 2088, "pay": "信用卡", "who": "Leo", "id": "tx_114"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "美食餐飲", "item": "干貝", "amt": 3880, "pay": "信用卡", "who": "Leo", "id": "tx_115"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "美食餐飲", "item": "壽司郎", "amt": 788, "pay": "信用卡", "who": "Leo", "id": "tx_116"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "休閒娛樂", "item": "沖繩旅遊(富邦)", "amt": 5829, "pay": "富邦(costco)", "who": "Leo", "id": "tx_117"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "休閒娛樂", "item": "沖繩旅遊(國泰)", "amt": 22915, "pay": "國泰卡", "who": "Leo", "id": "tx_118"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "休閒娛樂", "item": "沖繩旅遊(星展)", "amt": 18311, "pay": "星展", "who": "Leo", "id": "tx_119"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "日常採買", "item": "Outlet鞋(星展12月)", "amt": 5978, "pay": "星展", "who": "Leo", "id": "tx_120"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "日常採買", "item": "菸(星展12月)", "amt": 1580, "pay": "星展", "who": "Leo", "id": "tx_121"}, {"y": 2025, "m": 1, "d": "2025-01-15", "cat": "休閒娛樂", "item": "沖繩消費(星展12月)", "amt": 13804, "pay": "星展", "who": "Leo", "id": "tx_122"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "親子育兒", "item": "青山學費", "amt": 16585, "pay": "合庫匯款", "who": "Leo", "id": "tx_123"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "交通養車", "item": "交通養車", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_124"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "美食餐飲", "item": "原燒", "amt": 2546, "pay": "信用卡", "who": "Leo", "id": "tx_125"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "美食餐飲", "item": "Outlet吃飯", "amt": 1090, "pay": "信用卡", "who": "Leo", "id": "tx_126"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "美食餐飲", "item": "壽司郎", "amt": 1060, "pay": "信用卡", "who": "Leo", "id": "tx_127"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "日常採買", "item": "車機(DS86)", "amt": 8820, "pay": "信用卡", "who": "Leo", "id": "tx_128"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "日常採買", "item": "除濕機", "amt": 12700, "pay": "信用卡", "who": "Leo", "id": "tx_129"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "日常採買", "item": "Costco", "amt": 1627, "pay": "富邦(costco)", "who": "Leo", "id": "tx_130"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "日常採買", "item": "Outlet", "amt": 6133, "pay": "信用卡", "who": "Leo", "id": "tx_131"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "休閒娛樂", "item": "Nixon婚禮", "amt": 6000, "pay": "信用卡", "who": "Leo", "id": "tx_132"}, {"y": 2025, "m": 2, "d": "2025-02-15", "cat": "休閒娛樂", "item": "旅平險", "amt": 2554, "pay": "信用卡", "who": "Leo", "id": "tx_133"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "交通養車", "item": "交通養車", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_134"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "美食餐飲", "item": "大江韓式", "amt": 1857, "pay": "信用卡", "who": "Leo", "id": "tx_135"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "美食餐飲", "item": "養心殿", "amt": 1910, "pay": "信用卡", "who": "Leo", "id": "tx_136"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "美食餐飲", "item": "老井燒肉", "amt": 3091, "pay": "信用卡", "who": "Leo", "id": "tx_137"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "美食餐飲", "item": "萬喀什鍋", "amt": 1595, "pay": "信用卡", "who": "Leo", "id": "tx_138"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "日常採買", "item": "保養", "amt": 5271, "pay": "信用卡", "who": "Leo", "id": "tx_139"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "日常採買", "item": "RM包包", "amt": 2130, "pay": "信用卡", "who": "Leo", "id": "tx_140"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "日常採買", "item": "鋼琴", "amt": 35900, "pay": "信用卡", "who": "Leo", "id": "tx_141"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "日常採買", "item": "資格賽棒球帽", "amt": 1080, "pay": "信用卡", "who": "Leo", "id": "tx_142"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "親子育兒", "item": "佳盈書籍費", "amt": 3870, "pay": "合庫匯款", "who": "Leo", "id": "tx_143"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "休閒娛樂", "item": "Spotify", "amt": 1920, "pay": "信用卡", "who": "Leo", "id": "tx_144"}, {"y": 2025, "m": 3, "d": "2025-03-15", "cat": "休閒娛樂", "item": "校外教學", "amt": 2297, "pay": "信用卡", "who": "Leo", "id": "tx_145"}, {"y": 2025, "m": 4, "d": "2025-04-15", "cat": "交通養車", "item": "交通養車", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_146"}, {"y": 2025, "m": 4, "d": "2025-04-15", "cat": "美食餐飲", "item": "時時香", "amt": 3658, "pay": "信用卡", "who": "Leo", "id": "tx_147"}, {"y": 2025, "m": 4, "d": "2025-04-15", "cat": "美食餐飲", "item": "壽司郎", "amt": 1017, "pay": "信用卡", "who": "Leo", "id": "tx_148"}, {"y": 2025, "m": 4, "d": "2025-04-15", "cat": "美食餐飲", "item": "北村", "amt": 1247, "pay": "信用卡", "who": "Leo", "id": "tx_149"}, {"y": 2025, "m": 4, "d": "2025-04-15", "cat": "美食餐飲", "item": "聚", "amt": 1839, "pay": "信用卡", "who": "Leo", "id": "tx_150"}, {"y": 2025, "m": 4, "d": "2025-04-15", "cat": "日常採買", "item": "牌照稅", "amt": 7120, "pay": "信用卡", "who": "Leo", "id": "tx_151"}, {"y": 2025, "m": 4, "d": "2025-04-15", "cat": "休閒娛樂", "item": "寶可夢", "amt": 1000, "pay": "信用卡", "who": "Leo", "id": "tx_152"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "交通養車", "item": "交通養車", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_153"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "美食餐飲", "item": "藏壽司", "amt": 1050, "pay": "信用卡", "who": "Leo", "id": "tx_154"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "美食餐飲", "item": "ATT火鍋", "amt": 1641, "pay": "信用卡", "who": "Leo", "id": "tx_155"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "美食餐飲", "item": "老井", "amt": 3000, "pay": "信用卡", "who": "Leo", "id": "tx_156"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "美食餐飲", "item": "遠雄", "amt": 1049, "pay": "信用卡", "who": "Leo", "id": "tx_157"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "美食餐飲", "item": "好食多", "amt": 1300, "pay": "信用卡", "who": "Leo", "id": "tx_158"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "日常採買", "item": "uniqlo", "amt": 1783, "pay": "信用卡", "who": "Leo", "id": "tx_159"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "日常採買", "item": "蝦皮", "amt": 1016, "pay": "信用卡", "who": "Leo", "id": "tx_160"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "日常採買", "item": "換鎖", "amt": 3500, "pay": "信用卡", "who": "Leo", "id": "tx_161"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "日常採買", "item": "房屋稅", "amt": 3163, "pay": "信用卡", "who": "Leo", "id": "tx_162"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "休閒娛樂", "item": "鳳凰酒店", "amt": 4434, "pay": "信用卡", "who": "Leo", "id": "tx_163"}, {"y": 2025, "m": 5, "d": "2025-05-15", "cat": "休閒娛樂", "item": "子硯", "amt": 1200, "pay": "信用卡", "who": "Leo", "id": "tx_164"}, {"y": 2025, "m": 6, "d": "2025-06-15", "cat": "親子育兒", "item": "所得稅", "amt": 9375, "pay": "信用卡", "who": "Leo", "id": "tx_165"}, {"y": 2025, "m": 6, "d": "2025-06-15", "cat": "交通養車", "item": "交通養車", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_166"}, {"y": 2025, "m": 6, "d": "2025-06-15", "cat": "美食餐飲", "item": "爺生日", "amt": 2950, "pay": "信用卡", "who": "Leo", "id": "tx_167"}, {"y": 2025, "m": 6, "d": "2025-06-15", "cat": "美食餐飲", "item": "基隆壽司", "amt": 1140, "pay": "信用卡", "who": "Leo", "id": "tx_168"}, {"y": 2025, "m": 6, "d": "2025-06-15", "cat": "美食餐飲", "item": "聚(爺爺奶奶)", "amt": 2465, "pay": "信用卡", "who": "Leo", "id": "tx_169"}, {"y": 2025, "m": 6, "d": "2025-06-15", "cat": "日常採買", "item": "Costco", "amt": 3477, "pay": "富邦(costco)", "who": "Leo", "id": "tx_170"}, {"y": 2025, "m": 6, "d": "2025-06-15", "cat": "休閒娛樂", "item": "新北國王", "amt": 3700, "pay": "信用卡", "who": "Leo", "id": "tx_171"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "交通養車", "item": "燃料稅", "amt": 4800, "pay": "信用卡", "who": "Leo", "id": "tx_172"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "交通養車", "item": "交通養車", "amt": 450, "pay": "信用卡", "who": "Leo", "id": "tx_173"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "交通養車", "item": "強制險", "amt": 424, "pay": "信用卡", "who": "Leo", "id": "tx_174"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "美食餐飲", "item": "萬課什鍋", "amt": 1058, "pay": "信用卡", "who": "Leo", "id": "tx_175"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "日常採買", "item": "Costco", "amt": 686, "pay": "富邦(costco)", "who": "Leo", "id": "tx_176"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "日常採買", "item": "耳機", "amt": 13905, "pay": "信用卡", "who": "Leo", "id": "tx_177"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "日常採買", "item": "肩頸按摩器", "amt": 3466, "pay": "信用卡", "who": "Leo", "id": "tx_178"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "休閒娛樂", "item": "瑞昱", "amt": 2000, "pay": "信用卡", "who": "Leo", "id": "tx_179"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "休閒娛樂", "item": "員旅", "amt": 2556, "pay": "信用卡", "who": "Leo", "id": "tx_180"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "休閒娛樂", "item": "機票", "amt": 51832, "pay": "信用卡", "who": "Leo", "id": "tx_181"}, {"y": 2025, "m": 7, "d": "2025-07-15", "cat": "休閒娛樂", "item": "護照", "amt": 1300, "pay": "信用卡", "who": "Leo", "id": "tx_182"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "親子育兒", "item": "佳盈", "amt": 12000, "pay": "合庫匯款", "who": "Leo", "id": "tx_183"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "交通養車", "item": "汽保", "amt": 6231, "pay": "信用卡", "who": "Leo", "id": "tx_184"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "美食餐飲", "item": "草山夜未眠", "amt": 1089, "pay": "信用卡", "who": "Leo", "id": "tx_185"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "美食餐飲", "item": "聚", "amt": 1443, "pay": "信用卡", "who": "Leo", "id": "tx_186"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "日常採買", "item": "Costco", "amt": 1175, "pay": "富邦(costco)", "who": "Leo", "id": "tx_187"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "日常採買", "item": "Costco", "amt": 1277, "pay": "富邦(costco)", "who": "Leo", "id": "tx_188"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "日常採買", "item": "書包", "amt": 2730, "pay": "信用卡", "who": "Leo", "id": "tx_189"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "日常採買", "item": "招財貓", "amt": 1209, "pay": "信用卡", "who": "Leo", "id": "tx_190"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "日常採買", "item": "屈臣氏", "amt": 1003, "pay": "信用卡", "who": "Leo", "id": "tx_191"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "日常採買", "item": "書桌", "amt": 4376, "pay": "信用卡", "who": "Leo", "id": "tx_192"}, {"y": 2025, "m": 8, "d": "2025-08-15", "cat": "親子育兒", "item": "佳盈", "amt": 12000, "pay": "合庫匯款", "who": "Leo", "id": "tx_193"}, {"y": 2025, "m": 9, "d": "2025-09-15", "cat": "親子育兒", "item": "佳盈安親費", "amt": 15750, "pay": "合庫匯款", "who": "Leo", "id": "tx_194"}, {"y": 2025, "m": 9, "d": "2025-09-15", "cat": "親子育兒", "item": "妹妹學費", "amt": 7123, "pay": "合庫匯款", "who": "Leo", "id": "tx_195"}, {"y": 2025, "m": 9, "d": "2025-09-15", "cat": "親子育兒", "item": "哥哥學費", "amt": 2140, "pay": "合庫匯款", "who": "Leo", "id": "tx_196"}, {"y": 2025, "m": 9, "d": "2025-09-15", "cat": "親子育兒", "item": "班費", "amt": 1200, "pay": "現金", "who": "Leo", "id": "tx_197"}, {"y": 2025, "m": 9, "d": "2025-09-15", "cat": "交通養車", "item": "機車強制險", "amt": 1200, "pay": "信用卡", "who": "Leo", "id": "tx_198"}, {"y": 2025, "m": 9, "d": "2025-09-15", "cat": "美食餐飲", "item": "遠雄", "amt": 1126, "pay": "信用卡", "who": "Leo", "id": "tx_199"}, {"y": 2025, "m": 9, "d": "2025-09-15", "cat": "日常採買", "item": "哥椅", "amt": 1151, "pay": "信用卡", "who": "Leo", "id": "tx_200"}, {"y": 2025, "m": 9, "d": "2025-09-15", "cat": "日常採買", "item": "行李箱", "amt": 3191, "pay": "信用卡", "who": "Leo", "id": "tx_201"}, {"y": 2025, "m": 9, "d": "2025-09-15", "cat": "休閒娛樂", "item": "迪士尼", "amt": 6368, "pay": "信用卡", "who": "Leo", "id": "tx_202"}, {"y": 2025, "m": 10, "d": "2025-10-15", "cat": "親子育兒", "item": "佳盈10月月費", "amt": 10800, "pay": "合庫匯款", "who": "Leo", "id": "tx_203"}, {"y": 2025, "m": 10, "d": "2025-10-15", "cat": "親子育兒", "item": "學校餐費", "amt": 240, "pay": "合庫匯款", "who": "Leo", "id": "tx_204"}, {"y": 2025, "m": 10, "d": "2025-10-15", "cat": "親子育兒", "item": "佳盈11月月費", "amt": 8126, "pay": "合庫匯款", "who": "Leo", "id": "tx_205"}, {"y": 2025, "m": 10, "d": "2025-10-15", "cat": "日常採買", "item": "國泰日本", "amt": 20020, "pay": "信用卡", "who": "Leo", "id": "tx_206"}, {"y": 2025, "m": 10, "d": "2025-10-15", "cat": "日常採買", "item": "鳳梨酥", "amt": 1523, "pay": "信用卡", "who": "Leo", "id": "tx_207"}, {"y": 2025, "m": 10, "d": "2025-10-15", "cat": "休閒娛樂", "item": "烤肉660民宿6500兄弟冠軍賽", "amt": 5400, "pay": "信用卡", "who": "Leo", "id": "tx_208"}, {"y": 2025, "m": 10, "d": "2025-10-15", "cat": "休閒娛樂", "item": "旅平險", "amt": 2734, "pay": "信用卡", "who": "Leo", "id": "tx_209"}, {"y": 2025, "m": 10, "d": "2025-10-15", "cat": "休閒娛樂", "item": "飯店", "amt": 11897, "pay": "信用卡", "who": "Leo", "id": "tx_210"}, {"y": 2025, "m": 11, "d": "2025-11-15", "cat": "親子育兒", "item": "佳盈(12)", "amt": 10800, "pay": "合庫匯款", "who": "Leo", "id": "tx_211"}, {"y": 2025, "m": 11, "d": "2025-11-15", "cat": "美食餐飲", "item": "豆腐村", "amt": 1377, "pay": "信用卡", "who": "Leo", "id": "tx_212"}, {"y": 2025, "m": 11, "d": "2025-11-15", "cat": "美食餐飲", "item": "萬客", "amt": 1035, "pay": "信用卡", "who": "Leo", "id": "tx_213"}, {"y": 2025, "m": 11, "d": "2025-11-15", "cat": "美食餐飲", "item": "豬排飯", "amt": 1199, "pay": "信用卡", "who": "Leo", "id": "tx_214"}, {"y": 2025, "m": 11, "d": "2025-11-15", "cat": "美食餐飲", "item": "這一小鍋", "amt": 1113, "pay": "信用卡", "who": "Leo", "id": "tx_215"}, {"y": 2025, "m": 11, "d": "2025-11-15", "cat": "美食餐飲", "item": "黑毛屋", "amt": 1507, "pay": "信用卡", "who": "Leo", "id": "tx_216"}, {"y": 2025, "m": 11, "d": "2025-11-15", "cat": "美食餐飲", "item": "鐵板燒", "amt": 925, "pay": "信用卡", "who": "Leo", "id": "tx_217"}, {"y": 2025, "m": 11, "d": "2025-11-15", "cat": "日常採買", "item": "Iphone", "amt": 25415, "pay": "信用卡", "who": "Leo", "id": "tx_218"}, {"y": 2025, "m": 11, "d": "2025-11-15", "cat": "日常採買", "item": "精油", "amt": 4580, "pay": "信用卡", "who": "Leo", "id": "tx_219"}, {"y": 2025, "m": 12, "d": "2025-12-15", "cat": "親子育兒", "item": "佳盈(1)", "amt": 14295, "pay": "合庫匯款", "who": "Leo", "id": "tx_220"}, {"y": 2025, "m": 12, "d": "2025-12-15", "cat": "美食餐飲", "item": "萬客", "amt": 1062, "pay": "信用卡", "who": "Leo", "id": "tx_221"}, {"y": 2025, "m": 12, "d": "2025-12-15", "cat": "美食餐飲", "item": "原燒", "amt": 2022, "pay": "信用卡", "who": "Leo", "id": "tx_222"}, {"y": 2025, "m": 12, "d": "2025-12-15", "cat": "日常採買", "item": "迪卡農", "amt": 1015, "pay": "信用卡", "who": "Leo", "id": "tx_223"}, {"y": 2025, "m": 12, "d": "2025-12-15", "cat": "日常採買", "item": "拚多多", "amt": 3234, "pay": "信用卡", "who": "Leo", "id": "tx_224"}, {"y": 2025, "m": 12, "d": "2025-12-15", "cat": "休閒娛樂", "item": "錢櫃", "amt": 1169, "pay": "信用卡", "who": "Leo", "id": "tx_225"}, {"y": 2025, "m": 12, "d": "2025-12-15", "cat": "休閒娛樂", "item": "動物方程式2", "amt": 962, "pay": "信用卡", "who": "Leo", "id": "tx_226"}, {"y": 2024, "m": 1, "d": "2024-01-15", "cat": "人情紅包", "item": "克斯紅包", "amt": 5000, "pay": "信用卡", "who": "Leo", "id": "tx_227"}, {"y": 2024, "m": 1, "d": "2024-01-15", "cat": "日常採買", "item": "聚", "amt": 1434, "pay": "信用卡", "who": "Leo", "id": "tx_228"}, {"y": 2024, "m": 1, "d": "2024-01-15", "cat": "美食餐飲", "item": "黑澀鍋", "amt": 1730, "pay": "信用卡", "who": "Leo", "id": "tx_229"}, {"y": 2024, "m": 1, "d": "2024-01-15", "cat": "美食餐飲", "item": "遠雄吃飯", "amt": 1082, "pay": "信用卡", "who": "Leo", "id": "tx_230"}, {"y": 2024, "m": 1, "d": "2024-01-15", "cat": "日常採買", "item": "Air pod", "amt": 6363, "pay": "信用卡", "who": "Leo", "id": "tx_231"}, {"y": 2024, "m": 1, "d": "2024-01-15", "cat": "稅金/保險", "item": "11月勞健保", "amt": 1652, "pay": "信用卡", "who": "Leo", "id": "tx_232"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "日常採買", "item": "Coscto", "amt": 3158, "pay": "信用卡", "who": "Leo", "id": "tx_233"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "美食餐飲", "item": "吳老鍋", "amt": 2833, "pay": "信用卡", "who": "Leo", "id": "tx_234"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "日常採買", "item": "50%", "amt": 1360, "pay": "信用卡", "who": "Leo", "id": "tx_235"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "日常採買", "item": "家樂福", "amt": 1090, "pay": "信用卡", "who": "Leo", "id": "tx_236"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "美食餐飲", "item": "20:20火鍋", "amt": 1399, "pay": "信用卡", "who": "Leo", "id": "tx_237"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "美食餐飲", "item": "島嶼預付", "amt": 4500, "pay": "信用卡", "who": "Leo", "id": "tx_238"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "稅金/保險", "item": "芸保險", "amt": 11353, "pay": "信用卡", "who": "Leo", "id": "tx_239"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "親子育兒", "item": "電子琴", "amt": 3030, "pay": "信用卡", "who": "Leo", "id": "tx_240"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "人情紅包", "item": "白小梅", "amt": 4000, "pay": "信用卡", "who": "Leo", "id": "tx_241"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "日常採買", "item": "Zara", "amt": 3201, "pay": "信用卡", "who": "Leo", "id": "tx_242"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "日常採買", "item": "50%", "amt": 1269, "pay": "信用卡", "who": "Leo", "id": "tx_243"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "美食餐飲", "item": "麻辣鍋", "amt": 1330, "pay": "信用卡", "who": "Leo", "id": "tx_244"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "美食餐飲", "item": "原燒", "amt": 2546, "pay": "信用卡", "who": "Leo", "id": "tx_245"}, {"y": 2024, "m": 2, "d": "2024-02-15", "cat": "休閒娛樂", "item": "溫泉", "amt": 2069, "pay": "信用卡", "who": "Leo", "id": "tx_246"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "美食餐飲", "item": "這一小鍋", "amt": 1126, "pay": "信用卡", "who": "Leo", "id": "tx_247"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "日常採買", "item": "costco", "amt": 1301, "pay": "富邦(costco)", "who": "Leo", "id": "tx_248"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "日常採買", "item": "costco", "amt": 2853, "pay": "富邦(costco)", "who": "Leo", "id": "tx_249"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "日常採買", "item": "costco", "amt": 3676, "pay": "富邦(costco)", "who": "Leo", "id": "tx_250"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "休閒娛樂", "item": "草衙道", "amt": 1198, "pay": "信用卡", "who": "Leo", "id": "tx_251"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "休閒娛樂", "item": "翰品", "amt": 6200, "pay": "信用卡", "who": "Leo", "id": "tx_252"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "休閒娛樂", "item": "和逸", "amt": 4000, "pay": "信用卡", "who": "Leo", "id": "tx_253"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "美食餐飲", "item": "砂鍋粥", "amt": 1635, "pay": "信用卡", "who": "Leo", "id": "tx_254"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "美食餐飲", "item": "海霸王", "amt": 1500, "pay": "信用卡", "who": "Leo", "id": "tx_255"}, {"y": 2024, "m": 3, "d": "2024-03-15", "cat": "美食餐飲", "item": "燒酒", "amt": 1200, "pay": "信用卡", "who": "Leo", "id": "tx_256"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "稅金/保險", "item": "牌照稅", "amt": 7120, "pay": "信用卡", "who": "Leo", "id": "tx_257"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "稅金/保險", "item": "房屋稅", "amt": 3845, "pay": "信用卡", "who": "Leo", "id": "tx_258"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "交通養車", "item": "汽車保養", "amt": 6326, "pay": "信用卡", "who": "Leo", "id": "tx_259"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "日常採買", "item": "益生菌", "amt": 1730, "pay": "信用卡", "who": "Leo", "id": "tx_260"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "親子育兒", "item": "尿布", "amt": 999, "pay": "信用卡", "who": "Leo", "id": "tx_261"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "日常採買", "item": "枕頭", "amt": 1298, "pay": "信用卡", "who": "Leo", "id": "tx_262"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "日常採買", "item": "立川", "amt": 1530, "pay": "信用卡", "who": "Leo", "id": "tx_263"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "日常採買", "item": "SKII", "amt": 3790, "pay": "信用卡", "who": "Leo", "id": "tx_264"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "美食餐飲", "item": "絹豆腐", "amt": 1450, "pay": "信用卡", "who": "Leo", "id": "tx_265"}, {"y": 2024, "m": 4, "d": "2024-04-15", "cat": "美食餐飲", "item": "原燒", "amt": 2858, "pay": "信用卡", "who": "Leo", "id": "tx_266"}, {"y": 2024, "m": 5, "d": "2024-05-15", "cat": "日常採買", "item": "Coscto", "amt": 1585, "pay": "信用卡", "who": "Leo", "id": "tx_267"}, {"y": 2024, "m": 5, "d": "2024-05-15", "cat": "休閒娛樂", "item": "PLG", "amt": 2000, "pay": "信用卡", "who": "Leo", "id": "tx_268"}, {"y": 2024, "m": 5, "d": "2024-05-15", "cat": "美食餐飲", "item": "串燒", "amt": 2365, "pay": "信用卡", "who": "Leo", "id": "tx_269"}, {"y": 2024, "m": 5, "d": "2024-05-15", "cat": "休閒娛樂", "item": "高鐵", "amt": 2085, "pay": "信用卡", "who": "Leo", "id": "tx_270"}, {"y": 2024, "m": 5, "d": "2024-05-15", "cat": "休閒娛樂", "item": "代買演唱會", "amt": 15200, "pay": "信用卡", "who": "Leo", "id": "tx_271"}, {"y": 2024, "m": 5, "d": "2024-05-15", "cat": "美食餐飲", "item": "遠雄吃飯", "amt": 1000, "pay": "信用卡", "who": "Leo", "id": "tx_272"}, {"y": 2024, "m": 5, "d": "2024-05-15", "cat": "美食餐飲", "item": "2002火鍋", "amt": 1074, "pay": "信用卡", "who": "Leo", "id": "tx_273"}, {"y": 2024, "m": 5, "d": "2024-05-15", "cat": "稅金/保險", "item": "芸保險", "amt": 5203, "pay": "信用卡", "who": "Leo", "id": "tx_274"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "交通養車", "item": "gogoro", "amt": 5078, "pay": "信用卡", "who": "Leo", "id": "tx_275"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "交通養車", "item": "油錢", "amt": 3016, "pay": "信用卡", "who": "Leo", "id": "tx_276"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "日常採買", "item": "costco", "amt": 2034, "pay": "富邦(costco)", "who": "Leo", "id": "tx_277"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "休閒娛樂", "item": "和逸飯店", "amt": 4500, "pay": "信用卡", "who": "Leo", "id": "tx_278"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "日常採買", "item": "衣服", "amt": 1041, "pay": "信用卡", "who": "Leo", "id": "tx_279"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "日常採買", "item": "uniqlo", "amt": 1943, "pay": "信用卡", "who": "Leo", "id": "tx_280"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "日常採買", "item": "書桌椅", "amt": 2042, "pay": "信用卡", "who": "Leo", "id": "tx_281"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "親子育兒", "item": "puma小鞋", "amt": 1971, "pay": "信用卡", "who": "Leo", "id": "tx_282"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "日常採買", "item": "聚", "amt": 1038, "pay": "信用卡", "who": "Leo", "id": "tx_283"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "親子育兒", "item": "安親班", "amt": 29500, "pay": "合庫匯款", "who": "Leo", "id": "tx_284"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "日常採買", "item": "Netflix", "amt": 1200, "pay": "信用卡", "who": "Leo", "id": "tx_285"}, {"y": 2024, "m": 6, "d": "2024-06-15", "cat": "美食餐飲", "item": "饗宴訂金", "amt": 1000, "pay": "信用卡", "who": "Leo", "id": "tx_286"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "稅金/保險", "item": "地震險", "amt": 1941, "pay": "信用卡", "who": "Leo", "id": "tx_287"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "休閒娛樂", "item": "遠雄馬戲團", "amt": 1990, "pay": "信用卡", "who": "Leo", "id": "tx_288"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "親子育兒", "item": "蘋果美術", "amt": 4400, "pay": "信用卡", "who": "Leo", "id": "tx_289"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "稅金/保險", "item": "妹妹保費", "amt": 6595, "pay": "信用卡", "who": "Leo", "id": "tx_290"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "稅金/保險", "item": "燃料稅", "amt": 5250, "pay": "信用卡", "who": "Leo", "id": "tx_291"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "日常採買", "item": "行充", "amt": 1795, "pay": "信用卡", "who": "Leo", "id": "tx_292"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "親子育兒", "item": "尿布", "amt": 1148, "pay": "信用卡", "who": "Leo", "id": "tx_293"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "交通養車", "item": "Gogoro", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_294"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "日常採買", "item": "雞精", "amt": 4700, "pay": "信用卡", "who": "Leo", "id": "tx_295"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "美食餐飲", "item": "原燒", "amt": 1860, "pay": "信用卡", "who": "Leo", "id": "tx_296"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "日常採買", "item": "裕隆城", "amt": 1760, "pay": "信用卡", "who": "Leo", "id": "tx_297"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "美食餐飲", "item": "這一小鍋", "amt": 1008, "pay": "信用卡", "who": "Leo", "id": "tx_298"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "日常採買", "item": "Nike鞋", "amt": 3059, "pay": "信用卡", "who": "Leo", "id": "tx_299"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "交通養車", "item": "Gogoro配件", "amt": 1677, "pay": "信用卡", "who": "Leo", "id": "tx_300"}, {"y": 2024, "m": 7, "d": "2024-07-15", "cat": "美食餐飲", "item": "饗宴", "amt": 5676, "pay": "信用卡", "who": "Leo", "id": "tx_301"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "日常採買", "item": "Costco", "amt": 5955, "pay": "富邦(costco)", "who": "Leo", "id": "tx_302"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "美食餐飲", "item": "島嶼", "amt": 2578, "pay": "信用卡", "who": "Leo", "id": "tx_303"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "休閒娛樂", "item": "名人堂", "amt": 1686, "pay": "信用卡", "who": "Leo", "id": "tx_304"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "美食餐飲", "item": "麥鍋", "amt": 1230, "pay": "信用卡", "who": "Leo", "id": "tx_305"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "交通養車", "item": "Gogoro", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_306"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "美食餐飲", "item": "麥鍋", "amt": 1173, "pay": "信用卡", "who": "Leo", "id": "tx_307"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "日常採買", "item": "包包", "amt": 17460, "pay": "信用卡", "who": "Leo", "id": "tx_308"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "休閒娛樂", "item": "名人堂", "amt": 7499, "pay": "信用卡", "who": "Leo", "id": "tx_309"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "日常採買", "item": "床墊", "amt": 2990, "pay": "信用卡", "who": "Leo", "id": "tx_310"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "美食餐飲", "item": "時時香", "amt": 1754, "pay": "信用卡", "who": "Leo", "id": "tx_311"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "親子育兒", "item": "安親班", "amt": 1800, "pay": "合庫匯款", "who": "Leo", "id": "tx_312"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "稅金/保險", "item": "汽車強制險", "amt": 5967, "pay": "信用卡", "who": "Leo", "id": "tx_313"}, {"y": 2024, "m": 8, "d": "2024-08-15", "cat": "休閒娛樂", "item": "員旅", "amt": 6687, "pay": "信用卡", "who": "Leo", "id": "tx_314"}, {"y": 2024, "m": 9, "d": "2024-09-15", "cat": "交通養車", "item": "油錢", "amt": 1057, "pay": "信用卡", "who": "Leo", "id": "tx_315"}, {"y": 2024, "m": 9, "d": "2024-09-15", "cat": "日常採買", "item": "SPORT", "amt": 1600, "pay": "信用卡", "who": "Leo", "id": "tx_316"}, {"y": 2024, "m": 9, "d": "2024-09-15", "cat": "交通養車", "item": "GOGORO", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_317"}, {"y": 2024, "m": 9, "d": "2024-09-15", "cat": "交通養車", "item": "汽車椅墊", "amt": 2090, "pay": "信用卡", "who": "Leo", "id": "tx_318"}, {"y": 2024, "m": 9, "d": "2024-09-15", "cat": "美食餐飲", "item": "小時候牛排", "amt": 1020, "pay": "信用卡", "who": "Leo", "id": "tx_319"}, {"y": 2024, "m": 9, "d": "2024-09-15", "cat": "日常採買", "item": "小家電", "amt": 3878, "pay": "信用卡", "who": "Leo", "id": "tx_320"}, {"y": 2024, "m": 9, "d": "2024-09-15", "cat": "日常採買", "item": "球衣", "amt": 1063, "pay": "信用卡", "who": "Leo", "id": "tx_321"}, {"y": 2024, "m": 9, "d": "2024-09-15", "cat": "親子育兒", "item": "妹學費", "amt": 6950, "pay": "合庫匯款", "who": "Leo", "id": "tx_322"}, {"y": 2024, "m": 9, "d": "2024-09-15", "cat": "親子育兒", "item": "哥學費", "amt": 9775, "pay": "合庫匯款", "who": "Leo", "id": "tx_323"}, {"y": 2024, "m": 10, "d": "2024-10-15", "cat": "親子育兒", "item": "護照", "amt": 1300, "pay": "信用卡", "who": "Leo", "id": "tx_324"}, {"y": 2024, "m": 10, "d": "2024-10-15", "cat": "日常採買", "item": "Costco", "amt": 3375, "pay": "富邦(costco)", "who": "Leo", "id": "tx_325"}, {"y": 2024, "m": 10, "d": "2024-10-15", "cat": "親子育兒", "item": "屁孩護照", "amt": 1800, "pay": "信用卡", "who": "Leo", "id": "tx_326"}, {"y": 2024, "m": 10, "d": "2024-10-15", "cat": "日常採買", "item": "復興路濾心", "amt": 2480, "pay": "合庫匯款", "who": "Leo", "id": "tx_327"}, {"y": 2024, "m": 10, "d": "2024-10-15", "cat": "美食餐飲", "item": "原燒", "amt": 3758, "pay": "信用卡", "who": "Leo", "id": "tx_328"}, {"y": 2024, "m": 10, "d": "2024-10-15", "cat": "日常採買", "item": "證件照", "amt": 1200, "pay": "信用卡", "who": "Leo", "id": "tx_329"}, {"y": 2024, "m": 10, "d": "2024-10-15", "cat": "交通養車", "item": "GOGORO", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_330"}, {"y": 2024, "m": 10, "d": "2024-10-15", "cat": "日常採買", "item": "家用品(洗手乳)", "amt": 1184, "pay": "信用卡", "who": "Leo", "id": "tx_331"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "交通養車", "item": "gogoro月租", "amt": 7563, "pay": "信用卡", "who": "Leo", "id": "tx_332"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "休閒娛樂", "item": "trip.com", "amt": 6320, "pay": "信用卡", "who": "Leo", "id": "tx_333"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "休閒娛樂", "item": "演唱會", "amt": 9760, "pay": "信用卡", "who": "Leo", "id": "tx_334"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "美食餐飲", "item": "遠雄吃飯", "amt": 1749, "pay": "信用卡", "who": "Leo", "id": "tx_335"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "休閒娛樂", "item": "虎航", "amt": 17776, "pay": "信用卡", "who": "Leo", "id": "tx_336"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "日常採買", "item": "Costco採買(1)", "amt": 3687, "pay": "富邦(costco)", "who": "Leo", "id": "tx_337"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "日常採買", "item": "Costco採買(2)", "amt": 2476, "pay": "富邦(costco)", "who": "Leo", "id": "tx_338"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "日常採買", "item": "Costco採買(3)", "amt": 439, "pay": "富邦(costco)", "who": "Leo", "id": "tx_339"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "交通養車", "item": "gogoro", "amt": 5072, "pay": "信用卡", "who": "Leo", "id": "tx_340"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "休閒娛樂", "item": "Lego", "amt": 1199, "pay": "信用卡", "who": "Leo", "id": "tx_341"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "美食餐飲", "item": "遠雄吃飯", "amt": 1560, "pay": "信用卡", "who": "Leo", "id": "tx_342"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "日常採買", "item": "日常採買", "amt": 1115, "pay": "信用卡", "who": "Leo", "id": "tx_343"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "休閒娛樂", "item": "樂桃", "amt": 15821, "pay": "信用卡", "who": "Leo", "id": "tx_344"}, {"y": 2024, "m": 11, "d": "2024-11-15", "cat": "人情紅包", "item": "貝貝", "amt": 3600, "pay": "信用卡", "who": "Leo", "id": "tx_345"}, {"y": 2024, "m": 12, "d": "2024-12-15", "cat": "交通養車", "item": "油錢", "amt": 1019, "pay": "信用卡", "who": "Leo", "id": "tx_346"}, {"y": 2024, "m": 12, "d": "2024-12-15", "cat": "人情紅包", "item": "妞妞瑞昱", "amt": 2600, "pay": "信用卡", "who": "Leo", "id": "tx_347"}, {"y": 2024, "m": 12, "d": "2024-12-15", "cat": "休閒娛樂", "item": "飯店", "amt": 4932, "pay": "信用卡", "who": "Leo", "id": "tx_348"}, {"y": 2024, "m": 12, "d": "2024-12-15", "cat": "日常採買", "item": "日常採買", "amt": 4438, "pay": "信用卡", "who": "Leo", "id": "tx_349"}];
 const ALIGNED_MONTHLY = {"2024-01": {"exp": {"mortgage": 22552, "gas": 753, "water": 0, "elec": 1130, "mgmt": 1517, "parking": 0, "esun": 2074, "fubon_l": 3463, "fubon_c": 4876, "ubot": 0, "cathay": 6550, "dbs": 0, "hongbao": 5000, "transfer": 9695, "cash": 15700, "car_tax": 0, "insurance": 1403, "braces": 0, "cram": 0, "piano": 1800, "labor_ins": 0, "excel_exp": 74253}, "inc": {"leo_sal": 88323, "dd_sal": 0, "bonus": 417655, "tax_refund": 0, "stock": 0, "div": 0, "excel_inc": 505978}, "ast_snap": {"total": 2492603, "etf_val": 167000, "etf_cost": 0}}, "2024-02": {"exp": {"mortgage": 22552, "gas": 0, "water": 625, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 1544, "fubon_l": 2886, "fubon_c": 14298, "ubot": 0, "cathay": 22877, "dbs": 0, "hongbao": 38000, "transfer": 325, "cash": 24200, "car_tax": 0, "insurance": 11353, "braces": 0, "cram": 0, "piano": 5380, "labor_ins": 0, "excel_exp": 144307}, "inc": {"leo_sal": 89698, "dd_sal": 0, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 0, "excel_inc": 89698}, "ast_snap": {"total": 2534280, "etf_val": 167000, "etf_cost": 0}}, "2024-03": {"exp": {"mortgage": 22552, "gas": 874, "water": 0, "elec": 1308, "mgmt": 1517, "parking": 0, "esun": 1349, "fubon_l": 6553, "fubon_c": 9761, "ubot": 0, "cathay": 13481, "dbs": 0, "hongbao": 0, "transfer": 5124, "cash": 16140, "car_tax": 0, "insurance": 1477, "braces": 0, "cram": 0, "piano": 1800, "labor_ins": 0, "excel_exp": 79320}, "inc": {"leo_sal": 88369, "dd_sal": 0, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 0, "excel_inc": 88369}, "ast_snap": {"total": 2604218, "etf_val": 1654920, "etf_cost": 0}}, "2024-04": {"exp": {"mortgage": 22552, "gas": 0, "water": 714, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 3316, "fubon_l": 2009, "fubon_c": 16723, "ubot": 0, "cathay": 8940, "dbs": 0, "hongbao": 0, "transfer": 8098, "cash": 16100, "car_tax": 10965, "insurance": 1477, "braces": 0, "cram": 0, "piano": 1800, "labor_ins": 27698, "excel_exp": 120481}, "inc": {"leo_sal": 99067, "dd_sal": 7100, "bonus": 0, "tax_refund": 0, "stock": 199466, "div": 1310, "excel_inc": 305633}, "ast_snap": {"total": 2668856, "etf_val": 1703187, "etf_cost": 0}}, "2024-05": {"exp": {"mortgage": 22892, "gas": 587, "water": 0, "elec": 1202, "mgmt": 1517, "parking": 0, "esun": 1249, "fubon_l": 2166, "fubon_c": 12837, "ubot": 0, "cathay": 10414, "dbs": 0, "hongbao": 0, "transfer": 0, "cash": 18100, "car_tax": 0, "insurance": 5203, "braces": 0, "cram": 0, "piano": 1800, "labor_ins": 0, "excel_exp": 75563}, "inc": {"leo_sal": 88224, "dd_sal": 10000, "bonus": 0, "tax_refund": 0, "stock": 37396, "div": 690, "excel_inc": 135620}, "ast_snap": {"total": 2787899, "etf_val": 1677210, "etf_cost": 0}}, "2024-06": {"exp": {"mortgage": 22892, "gas": 0, "water": 670, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 3746, "fubon_l": 10725, "fubon_c": 17270, "ubot": 0, "cathay": 12167, "dbs": 0, "hongbao": 0, "transfer": 31700, "cash": 18050, "car_tax": 450, "insurance": 1477, "braces": 0, "cram": 0, "piano": 1800, "labor_ins": 0, "excel_exp": 121124}, "inc": {"leo_sal": 83696, "dd_sal": 9600, "bonus": 92275, "tax_refund": 0, "stock": 0, "div": 4030, "excel_inc": 185571}, "ast_snap": {"total": 2827465, "etf_val": 1784800, "etf_cost": 0}}, "2024-07": {"exp": {"mortgage": 22892, "gas": 487, "water": 0, "elec": 1746, "mgmt": 1517, "parking": 17200, "esun": 1152, "fubon_l": 3617, "fubon_c": 22817, "ubot": 0, "cathay": 12906, "dbs": 0, "hongbao": 0, "transfer": 6625, "cash": 22500, "car_tax": 7191, "insurance": 16681, "braces": 0, "cram": 0, "piano": 1800, "labor_ins": 0, "excel_exp": 135639}, "inc": {"leo_sal": 92253, "dd_sal": 6330, "bonus": 0, "tax_refund": 0, "stock": 16307, "div": 8290, "excel_inc": 114890}, "ast_snap": {"total": 2824218, "etf_val": 2038240, "etf_cost": 0}}, "2024-08": {"exp": {"mortgage": 22892, "gas": 0, "water": 640, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 3897, "fubon_l": 2843, "fubon_c": 22968, "ubot": 0, "cathay": 35770, "dbs": 0, "hongbao": 0, "transfer": 8487, "cash": 19300, "car_tax": 5967, "insurance": 1477, "braces": 0, "cram": 0, "piano": 2500, "labor_ins": 0, "excel_exp": 126978}, "inc": {"leo_sal": 92198, "dd_sal": 32674, "bonus": 0, "tax_refund": 16833, "stock": 0, "div": 4050, "excel_inc": 141705}, "ast_snap": {"total": 2816951, "etf_val": 2079498, "etf_cost": 0}}, "2024-09": {"exp": {"mortgage": 22892, "gas": 377, "water": 0, "elec": 2904, "mgmt": 1517, "parking": 0, "esun": 1753, "fubon_l": 4392, "fubon_c": 16222, "ubot": 0, "cathay": 9515, "dbs": 0, "hongbao": 0, "transfer": 17788, "cash": 19700, "car_tax": 0, "insurance": 1477, "braces": 0, "cram": 0, "piano": 2800, "labor_ins": 0, "excel_exp": 95529}, "inc": {"leo_sal": 92160, "dd_sal": 32674, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 9270, "excel_inc": 124834}, "ast_snap": {"total": 2866884, "etf_val": 2079498, "etf_cost": 0}}, "2024-10": {"exp": {"mortgage": 22892, "gas": 0, "water": 536, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 4720, "fubon_l": 3355, "fubon_c": 19923, "ubot": 0, "cathay": 15637, "dbs": 0, "hongbao": 0, "transfer": 4965, "cash": 19850, "car_tax": 0, "insurance": 1477, "braces": 0, "cram": 0, "piano": 2800, "labor_ins": 0, "excel_exp": 96600}, "inc": {"leo_sal": 92211, "dd_sal": 32674, "bonus": 20990, "tax_refund": 0, "stock": 0, "div": 9510, "excel_inc": 145875}, "ast_snap": {"total": 2949010, "etf_val": 2079498, "etf_cost": 0}}, "2024-11": {"exp": {"mortgage": 22892, "gas": 3799, "water": 0, "elec": 1482, "mgmt": 1517, "parking": 0, "esun": 972, "fubon_l": 19633, "fubon_c": 33500, "ubot": 0, "cathay": 23996, "dbs": 0, "hongbao": 3600, "transfer": 0, "cash": 18000, "car_tax": 353, "insurance": 1477, "braces": 0, "cram": 0, "piano": 2800, "labor_ins": 0, "excel_exp": 131057}, "inc": {"leo_sal": 92089, "dd_sal": 32674, "bonus": 2000, "tax_refund": 0, "stock": 0, "div": 4530, "excel_inc": 126763}, "ast_snap": {"total": 0, "etf_val": 0, "etf_cost": 0}}, "2024-12": {"exp": {"mortgage": 22892, "gas": 0, "water": 610, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 3988, "fubon_l": 2619, "fubon_c": 0, "ubot": 0, "cathay": 11462, "dbs": 0, "hongbao": 2600, "transfer": 421, "cash": 26600, "car_tax": 0, "insurance": 1477, "braces": 0, "cram": 0, "piano": 2800, "labor_ins": 0, "excel_exp": 75766}, "inc": {"leo_sal": 92224, "dd_sal": 32674, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 9880, "excel_inc": 128898}, "ast_snap": {"total": 2933659, "etf_val": 2103418, "etf_cost": 0}}, "2025-01": {"exp": {"mortgage": 22892, "gas": 639, "water": 0, "elec": 928, "mgmt": 1517, "parking": 16200, "esun": 1558, "fubon_l": 2619, "fubon_c": 5829, "ubot": 5621, "cathay": 31292, "dbs": 29370, "hongbao": 47800, "transfer": 1100, "cash": 23900, "car_tax": 0, "insurance": 11353, "braces": 3000, "cram": 0, "piano": 3900, "labor_ins": 0, "excel_exp": 204662}, "inc": {"leo_sal": 81547, "dd_sal": 132513, "bonus": 537338, "tax_refund": 0, "stock": 0, "div": 9550, "excel_inc": 793586}, "ast_snap": {"total": 3341943, "etf_val": 2248290, "etf_cost": 2383864}}, "2025-02": {"exp": {"mortgage": 22892, "gas": 0, "water": 550, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 3914, "fubon_l": 12218, "fubon_c": 5202, "ubot": 7073, "cathay": 19508, "dbs": 2618, "hongbao": 6000, "transfer": 16585, "cash": 38500, "car_tax": 0, "insurance": 1477, "braces": 0, "cram": 0, "piano": 4600, "labor_ins": 0, "excel_exp": 141554}, "inc": {"leo_sal": 81614, "dd_sal": 32638, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 3050, "excel_inc": 117302}, "ast_snap": {"total": 3227443, "etf_val": 2647060, "etf_cost": 2801389}}, "2025-03": {"exp": {"mortgage": 22892, "gas": 686, "water": 0, "elec": 1155, "mgmt": 1517, "parking": 0, "esun": 1362, "fubon_l": 8918, "fubon_c": 885, "ubot": 6162, "cathay": 11156, "dbs": 37900, "hongbao": 0, "transfer": 4217, "cash": 23500, "car_tax": 0, "insurance": 1477, "braces": 23000, "cram": 0, "piano": 4840, "labor_ins": 0, "excel_exp": 124357}, "inc": {"leo_sal": 81539, "dd_sal": 32638, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 8150, "excel_inc": 122327}, "ast_snap": {"total": 2930259, "etf_val": 2438160, "etf_cost": 2878309}}, "2025-04": {"exp": {"mortgage": 22892, "gas": 0, "water": 625, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 2480, "fubon_l": 5047, "fubon_c": 1621, "ubot": 10896, "cathay": 7457, "dbs": 1050, "hongbao": 0, "transfer": 0, "cash": 19300, "car_tax": 7120, "insurance": 1477, "braces": 0, "cram": 0, "piano": 4810, "labor_ins": 0, "excel_exp": 85042}, "inc": {"leo_sal": 81476, "dd_sal": 32638, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 11740, "excel_inc": 125854}, "ast_snap": {"total": 3080148, "etf_val": 2573970, "etf_cost": 2878309}}, "2025-05": {"exp": {"mortgage": 22892, "gas": 587, "water": 0, "elec": 867, "mgmt": 1517, "parking": 0, "esun": 1346, "fubon_l": 3933, "fubon_c": 1838, "ubot": 11069, "cathay": 18896, "dbs": 1160, "hongbao": 1200, "transfer": 1300, "cash": 26400, "car_tax": 3163, "insurance": 15446, "braces": 3000, "cram": 0, "piano": 4600, "labor_ins": 0, "excel_exp": 114480}, "inc": {"leo_sal": 81519, "dd_sal": 32638, "bonus": 83696, "tax_refund": 0, "stock": 0, "div": 3110, "excel_inc": 202033}, "ast_snap": {"total": 3058127, "etf_val": 2472700, "etf_cost": 2912209}}, "2025-06": {"exp": {"mortgage": 22892, "gas": 0, "water": 580, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 3766, "fubon_l": 3070, "fubon_c": 5311, "ubot": 13840, "cathay": 7452, "dbs": 6178, "hongbao": 0, "transfer": 0, "cash": 24000, "car_tax": 9375, "insurance": 1477, "braces": 3000, "cram": 0, "piano": 4750, "labor_ins": 0, "excel_exp": 103048}, "inc": {"leo_sal": 87849, "dd_sal": 32638, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 9770, "excel_inc": 137486}, "ast_snap": {"total": 3178527, "etf_val": 2566780, "etf_cost": 2921329}}, "2025-07": {"exp": {"mortgage": 22892, "gas": 410, "water": 0, "elec": 1676, "mgmt": 1517, "parking": 16200, "esun": 36, "fubon_l": 2439, "fubon_c": 54318, "ubot": 1249, "cathay": 22000, "dbs": 1410, "hongbao": 2000, "transfer": 2556, "cash": 21190, "car_tax": 5674, "insurance": 1477, "braces": 3000, "cram": 0, "piano": 2800, "labor_ins": 0, "excel_exp": 156492}, "inc": {"leo_sal": 87803, "dd_sal": 33574, "bonus": 0, "tax_refund": 55568, "stock": 0, "div": 32950, "excel_inc": 209895}, "ast_snap": {"total": 3242039, "etf_val": 2628290, "etf_cost": 2984326}}, "2025-08": {"exp": {"mortgage": 22892, "gas": 0, "water": 580, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 3049, "fubon_l": 2421, "fubon_c": 1381, "ubot": 7263, "cathay": 5004, "dbs": 4930, "hongbao": 0, "transfer": 18186, "cash": 19700, "car_tax": 6231, "insurance": 1477, "braces": 3000, "cram": 0, "piano": 4600, "labor_ins": 0, "excel_exp": 98071}, "inc": {"leo_sal": 87647, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 6553, "div": 8463, "excel_inc": 136237}, "ast_snap": {"total": 3415608, "etf_val": 2825680, "etf_cost": 3024866}}, "2025-09": {"exp": {"mortgage": 22892, "gas": 388, "water": 0, "elec": 2778, "mgmt": 1517, "parking": 0, "esun": 1829, "fubon_l": 2299, "fubon_c": 500, "ubot": 8210, "cathay": 13065, "dbs": 4140, "hongbao": 0, "transfer": 25013, "cash": 22100, "car_tax": 0, "insurance": 1477, "braces": 15000, "cram": 0, "piano": 4600, "labor_ins": 0, "excel_exp": 105252}, "inc": {"leo_sal": 89590, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 3968, "div": 10395, "excel_inc": 137527}, "ast_snap": {"total": 3392349, "etf_val": 2811060, "etf_cost": 3024866}}, "2025-10": {"exp": {"mortgage": 22892, "gas": 0, "water": 520, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 3766, "fubon_l": 2503, "fubon_c": 4705, "ubot": 2582, "cathay": 34349, "dbs": 43708, "hongbao": 0, "transfer": 31726, "cash": 22900, "car_tax": 0, "insurance": 1477, "braces": 3000, "cram": 0, "piano": 4600, "labor_ins": 0, "excel_exp": 176205}, "inc": {"leo_sal": 87389, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 12503, "excel_inc": 133466}, "ast_snap": {"total": 3404651, "etf_val": 2782912, "etf_cost": 2984009}}, "2025-11": {"exp": {"mortgage": 22892, "gas": 421, "water": 0, "elec": 1972, "mgmt": 1517, "parking": 0, "esun": 2618, "fubon_l": 6602, "fubon_c": 3596, "ubot": 1368, "cathay": 12924, "dbs": 4615, "hongbao": 0, "transfer": 36215, "cash": 16200, "car_tax": 353, "insurance": 1477, "braces": 3000, "cram": 0, "piano": 4670, "labor_ins": 0, "excel_exp": 113496}, "inc": {"leo_sal": 87626, "dd_sal": 33574, "bonus": 40000, "tax_refund": 0, "stock": 3218, "div": 3700, "excel_inc": 168118}, "ast_snap": {"total": 3423180, "etf_val": 2841342, "etf_cost": 3051411}}, "2025-12": {"exp": {"mortgage": 22892, "gas": 0, "water": 565, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 2966, "fubon_l": 3486, "fubon_c": 2711, "ubot": 1940, "cathay": 3574, "dbs": 10140, "hongbao": 0, "transfer": 14295, "cash": 27000, "car_tax": 0, "insurance": 1477, "braces": 3000, "cram": 0, "piano": 10100, "labor_ins": 0, "excel_exp": 101533}, "inc": {"leo_sal": 87563, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 11754, "excel_inc": 132891}, "ast_snap": {"total": 3685392, "etf_val": 2427600, "etf_cost": 2426498}}, "2026-01": {"exp": {"mortgage": 22892, "gas": 642, "water": 0, "elec": 816, "mgmt": 1517, "parking": 0, "esun": 1649, "fubon_l": 6378, "fubon_c": 5915, "ubot": 3238, "cathay": 12259, "dbs": 9488, "hongbao": 2000, "transfer": 4760, "cash": 23600, "car_tax": 0, "insurance": 1477, "braces": 3000, "cram": 0, "piano": 4600, "labor_ins": 0, "excel_exp": 93399}, "inc": {"leo_sal": 104315, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 20325, "div": 13818, "excel_inc": 172032}, "ast_snap": {"total": 4233793, "etf_val": 3086058, "etf_cost": 3109374}}, "2026-02": {"exp": {"mortgage": 22892, "gas": 0, "water": 431, "elec": 0, "mgmt": 1517, "parking": 16200, "esun": 3536, "fubon_l": 5446, "fubon_c": 3724, "ubot": 2522, "cathay": 4777, "dbs": 6366, "hongbao": 51800, "transfer": 0, "cash": 18900, "car_tax": 0, "insurance": 11353, "braces": 3000, "cram": 31379, "piano": 10100, "labor_ins": 0, "excel_exp": 172881}, "inc": {"leo_sal": 87987, "dd_sal": 33574, "bonus": 594980, "tax_refund": 0, "stock": 2357, "div": 4443, "excel_inc": 723341}, "ast_snap": {"total": 4788078, "etf_val": 3650457, "etf_cost": 3590219}}, "2026-03": {"exp": {"mortgage": 22892, "gas": 620, "water": 0, "elec": 1206, "mgmt": 1517, "parking": 0, "esun": 1363, "fubon_l": 2884, "fubon_c": 9243, "ubot": 3175, "cathay": 22321, "dbs": 3117, "hongbao": 0, "transfer": 29118, "cash": 13200, "car_tax": 0, "insurance": 1477, "braces": 3000, "cram": 10800, "piano": 4600, "labor_ins": 0, "excel_exp": 118921}, "inc": {"leo_sal": 88036, "dd_sal": 33574, "bonus": 414312, "tax_refund": 0, "stock": 59815, "div": 14352, "excel_inc": 610089}, "ast_snap": {"total": 5068457, "etf_val": 4214155, "etf_cost": 3864568}}, "2026-04": {"exp": {"mortgage": 22892, "gas": 0, "water": 625, "elec": 0, "mgmt": 1517, "parking": 0, "esun": 1206, "fubon_l": 6648, "fubon_c": 2527, "ubot": 1141, "cathay": 5384, "dbs": 8694, "hongbao": 0, "transfer": 30603, "cash": 22500, "car_tax": 7120, "insurance": 1477, "braces": 3000, "cram": 10800, "piano": 11100, "labor_ins": 0, "excel_exp": 113784}, "inc": {"leo_sal": 89283, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 54357, "div": 27513, "excel_inc": 204727}, "ast_snap": {"total": 5535255, "etf_val": 4644070, "etf_cost": 3962285}}, "2026-05": {"exp": {"mortgage": 22892, "gas": 576, "water": 0, "elec": 1017, "mgmt": 1517, "parking": 0, "esun": 2038, "fubon_l": 23695, "fubon_c": 8470, "ubot": 2215, "cathay": 2688, "dbs": 16943, "hongbao": 0, "transfer": 17000, "cash": 22300, "car_tax": 3121, "insurance": 16166, "braces": 3000, "cram": 10800, "piano": 5600, "labor_ins": 0, "excel_exp": 146804}, "inc": {"leo_sal": 86851, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 51364, "div": 0, "excel_inc": 171789}, "ast_snap": {"total": 6203813, "etf_val": 5321204, "etf_cost": 4117671}}, "2026-06": {"exp": {"mortgage": 22892, "gas": 0, "water": 610, "elec": 0, "mgmt": 1517, "parking": 16200, "esun": 2535, "fubon_l": 7370, "fubon_c": 8049, "ubot": 2572, "cathay": 10393, "dbs": 7362, "hongbao": 0, "transfer": 1450, "cash": 49700, "car_tax": 32714, "insurance": 1477, "braces": 3000, "cram": 10800, "piano": 5720, "labor_ins": 0, "excel_exp": 171701}, "inc": {"leo_sal": 92852, "dd_sal": 33574, "bonus": 92890, "tax_refund": 0, "stock": 191271, "div": 20342, "excel_inc": 430929}, "ast_snap": {"total": 5483487, "etf_val": 4569929, "etf_cost": 4211782}}, "2026-07": {"exp": {"mortgage": 22892, "gas": 415, "water": 0, "elec": 1629, "mgmt": 1669, "parking": 0, "esun": 1712, "fubon_l": 1726, "fubon_c": 3251, "ubot": 1344, "cathay": 4670, "dbs": 14680, "hongbao": 0, "transfer": 20550, "cash": 16900, "car_tax": 6739, "insurance": 1477, "braces": 3000, "cram": 26000, "piano": 6800, "labor_ins": 0, "excel_exp": 118596}, "inc": {"leo_sal": 92793, "dd_sal": 33574, "bonus": 0, "tax_refund": 27666, "stock": -27800, "div": 39603, "excel_inc": 165836}, "ast_snap": {"total": 5755751, "etf_val": 4955589, "etf_cost": 4350839}}, "2026-08": {"exp": {"mortgage": 22892, "gas": 0, "water": 520, "elec": 0, "mgmt": 1669, "parking": 0, "esun": 4941, "fubon_l": 5361, "fubon_c": 6202, "ubot": 982, "cathay": 18349, "dbs": 5352, "hongbao": 0, "transfer": 800, "cash": 19700, "car_tax": 6231, "insurance": 1477, "braces": 3000, "cram": 32000, "piano": 5820, "labor_ins": 0, "excel_exp": 122616}, "inc": {"leo_sal": 92969, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 45418, "div": 21174, "excel_inc": 193135}, "ast_snap": {"total": 5954600, "etf_val": 4995653, "etf_cost": 4231553}}, "2026-09": {"exp": {"mortgage": 22892, "gas": 403, "water": 0, "elec": 2748, "mgmt": 1669, "parking": 0, "esun": 400, "fubon_l": 12066, "fubon_c": 4795, "ubot": 2657, "cathay": 14803, "dbs": 2550, "hongbao": 0, "transfer": 67586, "cash": 23100, "car_tax": 0, "insurance": 1477, "braces": 3000, "cram": 32430, "piano": 5600, "labor_ins": 0, "excel_exp": 181480}, "inc": {"leo_sal": 86862, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 25998, "div": 19811, "excel_inc": 166245}, "ast_snap": {"total": 5942771, "etf_val": 4948297, "etf_cost": 4267834}}, "2026-10": {"exp": {"mortgage": 22892, "gas": 0, "water": 536, "elec": 0, "mgmt": 1669, "parking": 0, "esun": 4336, "fubon_l": 9863, "fubon_c": 4579, "ubot": 1198, "cathay": 9546, "dbs": 24517, "hongbao": 0, "transfer": 4180, "cash": 19300, "car_tax": 0, "insurance": 1477, "braces": 3000, "cram": 19600, "piano": 5600, "labor_ins": 0, "excel_exp": 117021}, "inc": {"leo_sal": 85755, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 43297, "excel_inc": 162626}, "ast_snap": {"total": 4326631, "etf_val": 3600102, "etf_cost": 4492402}}, "2026-11": {"exp": {"mortgage": 22892, "gas": 494, "water": 0, "elec": 1165, "mgmt": 1669, "parking": 0, "esun": 2341, "fubon_l": 9165, "fubon_c": 0, "ubot": 0, "cathay": 0, "dbs": 0, "hongbao": 0, "transfer": 0, "cash": 0, "car_tax": 0, "insurance": 0, "braces": 0, "cram": 19600, "piano": 0, "labor_ins": 0, "excel_exp": 54996}, "inc": {"leo_sal": 83945, "dd_sal": 33574, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 0, "excel_inc": 117519}, "ast_snap": {"total": 107924, "etf_val": 0, "etf_cost": 0}}, "2026-12": {"exp": {"mortgage": 0, "gas": 0, "water": 0, "elec": 0, "mgmt": 1669, "parking": 0, "esun": 0, "fubon_l": 0, "fubon_c": 0, "ubot": 0, "cathay": 0, "dbs": 0, "hongbao": 0, "transfer": 0, "cash": 0, "car_tax": 0, "insurance": 0, "braces": 0, "cram": 0, "piano": 0, "labor_ins": 0, "excel_exp": 1669}, "inc": {"leo_sal": 0, "dd_sal": 0, "bonus": 0, "tax_refund": 0, "stock": 0, "div": 0, "excel_inc": 0}, "ast_snap": {"total": 0, "etf_val": 0, "etf_cost": 0}}};
@@ -733,10 +791,9 @@ const DEFAULT_RSU = {
 
 function createInitialState() {
   return {
-    version: '4.6',
+    version: '4.7',
     who: 'Leo',
-    gasUrl: localStorage.getItem('family_cfo_gas_url') || '',
-    withheldTax: { '2024': 0, '2025': 0, '2026': 0 },
+    gasUrl: localStorage.getItem('family_cfo_gas_url') || DEFAULT_GAS_URL,
     tx: JSON.parse(JSON.stringify(ALIGNED_TX)),
     monthly: JSON.parse(JSON.stringify(ALIGNED_MONTHLY)),
     wallets: {
@@ -745,7 +802,7 @@ function createInitialState() {
     },
     banks: JSON.parse(JSON.stringify(DEFAULT_BANKS)),
     stocks: { val: 4948297, cost: 4267834 },
-    mortgage: { bal: 5098146, rate: 2.188, extra: 0 },
+    mortgage: { bal: 5084550, rate: 2.188, extra: 0 },
     rsu: JSON.parse(JSON.stringify(DEFAULT_RSU)),
     kidsMonthly: JSON.parse(JSON.stringify(ALIGNED_KIDS)),
     hbYears: JSON.parse(JSON.stringify(ALIGNED_HB))
@@ -760,7 +817,13 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.tx && parsed.tx.length > 0) return parsed;
+      if (parsed && parsed.tx && parsed.tx.length > 0) {
+        if (!parsed.gasUrl) parsed.gasUrl = DEFAULT_GAS_URL;
+        if (!parsed.mortgage || parsed.mortgage.bal === 5098146) {
+          parsed.mortgage = { bal: 5084550, rate: 2.188, extra: 0 };
+        }
+        return parsed;
+      }
     }
   } catch (e) {}
   const init = createInitialState();
@@ -804,8 +867,31 @@ function switchTab(tab) {
   if (tab === 'assets') renderAssets();
   if (tab === 'kids') { renderKidsInvest(); renderHongbao(); }
   if (tab === 'sync') {
-    document.getElementById('gas-url').value = state.gasUrl || '';
+    document.getElementById('gas-url').value = state.gasUrl || DEFAULT_GAS_URL;
   }
+}
+
+/* Populate Month Dropdown (2024-01 to 2027-12) */
+function initMonthDropdown() {
+  const sel = document.getElementById('closing-ym');
+  const opts = [];
+  for (let y = 2027; y >= 2024; y--) {
+    for (let m = 12; m >= 1; m--) {
+      const ym = `${y}-${String(m).padStart(2, '0')}`;
+      opts.push(`<option value="${ym}" ${ym === '2026-11' ? 'selected' : ''}>${y} 年 ${m} 月</option>`);
+    }
+  }
+  sel.innerHTML = opts.join('');
+}
+
+/* Populate Mortgage Year Dropdown (2020 to 2050) */
+function initMortgageYearDropdown() {
+  const sel = document.getElementById('mg-year-sel');
+  const opts = [];
+  for (let y = 2020; y <= 2050; y++) {
+    opts.push(`<option value="${y}" ${y === 2026 ? 'selected' : ''}>${y} 年</option>`);
+  }
+  sel.innerHTML = opts.join('');
 }
 
 /* ==================== TAB 1: OVERVIEW ==================== */
@@ -817,8 +903,10 @@ function renderOverview() {
   const onlyReg = document.getElementById('opt-reg').checked;
 
   let totInc = 0, totExp = 0, totDiv = 0, totTax = 0, totIns = 0, totMort = 0, totEdu = 0, totFixed = 0;
-  let incomeTaxPaid = 0, taxRefundTotal = 0;
+  let taxRefundTotal = 0;
   const divMonths = Array(12).fill(0);
+  const incMonths = Array(12).fill(0);
+  const expMonths = Array(12).fill(0);
 
   for (let m = 1; m <= 12; m++) {
     const ym = `${yr}-${String(m).padStart(2, '0')}`;
@@ -827,29 +915,28 @@ function renderOverview() {
     const i = rec.inc;
     const e = rec.exp;
     const mInc = onlyReg ? (i.leo_sal + i.dd_sal + i.div) : (i.leo_sal + i.dd_sal + i.bonus + i.tax_refund + i.stock + i.div);
+    const mExp = e.excel_exp || (e.mortgage + e.gas + e.mgmt + e.parking + e.esun + e.fubon_l + e.fubon_c + e.ubot + e.cathay + e.dbs + e.hongbao + e.transfer + e.cash + e.car_tax + e.insurance + e.braces + e.cram + e.piano);
+    incMonths[m - 1] = mInc;
+    expMonths[m - 1] = mExp;
     totInc += mInc;
+    totExp += mExp;
     totDiv += i.div;
     taxRefundTotal += i.tax_refund;
     divMonths[m - 1] = i.div;
 
-    const mExp = e.excel_exp || (e.mortgage + e.gas + e.mgmt + e.parking + e.esun + e.fubon_l + e.fubon_c + e.ubot + e.cathay + e.dbs + e.hongbao + e.transfer + e.cash + e.car_tax + e.insurance + e.braces + e.cram + e.piano);
-    totExp += mExp;
     totTax += e.car_tax;
     totIns += e.insurance + (e.labor_ins || 0);
     totMort += e.mortgage;
     totEdu += (e.cram || 0) + (e.piano || 0);
     totFixed += (e.mgmt || 0) + (e.gas || 0) + (e.parking || 0);
-    if (m === 6) incomeTaxPaid += e.car_tax;
   }
 
-  // Net worth by year
   let baseWorth = 5942771;
   if (yr === 2025) baseWorth = 3685392;
   else if (yr === 2024) baseWorth = 2933659;
   else {
     const bankSum = state.banks.reduce((s, b) => s + (Number(b.bal) || 0), 0);
-    const w11 = state.wallets['2026-11'];
-    const wCash = w11 ? (w11.actualEnd !== null && w11.actualEnd !== '' ? Number(w11.actualEnd) : (Number(w11.start) + Number(w11.atm))) : 0;
+    const wCash = getWalletEnd('2026-11');
     baseWorth = bankSum + (Number(state.stocks.val) || 0) + wCash;
   }
   if (incKids) {
@@ -873,7 +960,7 @@ function renderOverview() {
     <div class="kpi green">
       <div class="kpi-label">${yr} 年度總收入${onlyReg ? '（經常性）' : ''}</div>
       <div class="kpi-val c-green">${fmt(totInc)}</div>
-      <div class="kpi-note">含實領薪資、獎金、退稅與股息</div>
+      <div class="kpi-note">由 1–12 月記帳即時加總</div>
     </div>
     <div class="kpi red">
       <div class="kpi-label">${yr} 年度家庭總支出</div>
@@ -887,7 +974,29 @@ function renderOverview() {
     </div>
   `;
 
-  // Category breakdown from actual transactions + fixed categories
+  // Monthly Income vs Expense Bar Chart
+  document.getElementById('ov-monthly-net-tag').textContent = `${yr} 全年淨結餘 ${fmt(totInc - totExp)}`;
+  if (charts.monthlyBar) charts.monthlyBar.destroy();
+  charts.monthlyBar = new Chart(document.getElementById('ovMonthlyBarChart'), {
+    type: 'bar',
+    data: {
+      labels: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+      datasets: [
+        { label: '月收入', data: incMonths, backgroundColor: '#10b981', borderRadius: 5 },
+        { label: '月支出', data: expMonths, backgroundColor: '#f43f5e', borderRadius: 5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#e2e8f0' } } },
+      scales: {
+        x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+        y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
+      }
+    }
+  });
+
+  // Category breakdown from monthly ledger + tx details
   const catMap = {
     '房貸住居': totMort + totFixed,
     '親子育兒': totEdu,
@@ -903,9 +1012,7 @@ function renderOverview() {
     catMap[t.cat] = (catMap[t.cat] || 0) + (Number(t.amt) || 0);
   });
 
-  const sortedCats = Object.entries(catMap)
-    .filter(([, v]) => v > 0)
-    .sort((a, b) => b[1] - a[1]);
+  const sortedCats = Object.entries(catMap).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   const catSum = sortedCats.reduce((s, [, v]) => s + v, 0);
   document.getElementById('ov-cat-total').textContent = `已歸類明細與固定支出合計：${fmt(catSum)}`;
 
@@ -934,16 +1041,10 @@ function renderOverview() {
     options: {
       responsive: true, maintainAspectRatio: false, cutout: '62%',
       plugins: { legend: { display: false } },
-      onClick: (_, els) => {
-        if (els.length > 0) {
-          const cat = sortedCats[els[0].index][0];
-          jumpToCat(yr, cat);
-        }
-      }
+      onClick: (_, els) => { if (els.length > 0) jumpToCat(yr, sortedCats[els[0].index][0]); }
     }
   });
 
-  // Jan Net Worth Chart
   if (charts.worth) charts.worth.destroy();
   charts.worth = new Chart(document.getElementById('ovWorthChart'), {
     type: 'line',
@@ -966,7 +1067,6 @@ function renderOverview() {
     }
   });
 
-  // Dividend Monthly Chart
   document.getElementById('ov-div-sum').textContent = `全年合計 ${fmt(totDiv)}`;
   if (charts.div) charts.div.destroy();
   charts.div = new Chart(document.getElementById('ovDivChart'), {
@@ -985,7 +1085,6 @@ function renderOverview() {
     }
   });
 
-  // Tax & Insurance Grid
   document.getElementById('ov-tax-total').textContent = `年度稅保合計：${fmt(totTax + totIns)}`;
   document.getElementById('ov-tax-grid').innerHTML = `
     <div class="kpi amber" style="margin:0;"><div class="kpi-label">汽機房稅金 / 所得稅補繳</div><div class="kpi-val c-amber">${fmt(totTax)}</div></div>
@@ -993,20 +1092,6 @@ function renderOverview() {
     <div class="kpi green" style="margin:0;"><div class="kpi-label">年度退稅入帳</div><div class="kpi-val c-green">${fmt(taxRefundTotal)}</div></div>
     <div class="kpi purple" style="margin:0;"><div class="kpi-label">學費與才藝教育</div><div class="kpi-val c-purple">${fmt(totEdu)}</div></div>
   `;
-  const wh = Number(state.withheldTax?.[String(yr)] || 0);
-  document.getElementById('ov-withheld-tax').value = wh || '';
-  const effTax = wh + incomeTaxPaid - taxRefundTotal;
-  document.getElementById('ov-eff-tax-formula').textContent =
-    `薪資預扣 ${fmt(wh)} ＋ 5/6月補繳 ${fmt(incomeTaxPaid)} － 退稅 ${fmt(taxRefundTotal)} ＝ 全年實質所得稅 ${fmt(effTax)}`;
-}
-
-function saveWithheldTax() {
-  const yr = document.getElementById('ov-year').value;
-  state.withheldTax = state.withheldTax || {};
-  state.withheldTax[yr] = Number(document.getElementById('ov-withheld-tax').value) || 0;
-  saveState();
-  renderOverview();
-  showToast('已更新 ' + yr + ' 年度薪資預扣稅參考值');
 }
 
 function jumpToCat(yr, cat) {
@@ -1042,10 +1127,18 @@ function getWalletEnd(ym) {
   return (w.actualEnd !== null && w.actualEnd !== '' && !isNaN(Number(w.actualEnd))) ? Number(w.actualEnd) : expected;
 }
 
+const CARD_DEFS = [
+  { key: 'esun', payName: '玉山卡', title: '玉山卡（含水費、電費自動扣繳）', placeholder: '例：電費、水費、大額消費' },
+  { key: 'fubon_l', payName: '富邦_L', title: '富邦_L', placeholder: '例：加油、大額消費' },
+  { key: 'fubon_c', payName: '富邦(costco)', title: '富邦 (Costco 聯名卡)', placeholder: '例：Costco採買' },
+  { key: 'ubot', payName: '聯邦', title: '聯邦卡（含 Gogoro）', placeholder: '例：Gogoro資費、大額消費' },
+  { key: 'cathay', payName: '國泰卡', title: '國泰世華卡', placeholder: '例：網購、餐廳、旅遊' },
+  { key: 'dbs', payName: '星展', title: '星展銀行卡', placeholder: '例：旅遊、百貨、餐飲' }
+];
+
 function renderClosing() {
   const ym = document.getElementById('closing-ym').value || '2026-11';
   const [y, m] = ym.split('-').map(Number);
-  document.getElementById('q-date').value = `${ym}-15`;
   document.getElementById('tx-count-badge').textContent = state.tx.length;
 
   if (!state.monthly[ym]) {
@@ -1084,39 +1177,88 @@ function renderClosing() {
   document.getElementById('ex-ins').value = e.insurance || 0;
   document.getElementById('ex-hb').value = e.hongbao || 0;
   document.getElementById('ex-transfer').value = e.transfer || 0;
-  document.getElementById('ex-water-elec').value = (e.water || 0) + (e.elec || 0);
 
-  const cards = [
-    { key: 'esun', name: '玉山卡 (含水電自動扣繳)' },
-    { key: 'fubon_l', name: '富邦_L' },
-    { key: 'fubon_c', name: '富邦 (Costco)' },
-    { key: 'ubot', name: '聯邦卡 (含 Gogoro)' },
-    { key: 'cathay', name: '國泰世華卡' },
-    { key: 'dbs', name: '星展銀行卡' }
-  ];
   const monthTx = state.tx.filter(t => t.y === y && t.m === m);
-  document.getElementById('cl-cards-list').innerHTML = cards.map(c => {
-    const cItems = monthTx.filter(t => t.pay === c.key || (c.key === 'esun' && t.pay === '玉山卡') || (c.key === 'fubon_l' && t.pay === '富邦_L') || (c.key === 'fubon_c' && t.pay === '富邦(costco)') || (c.key === 'ubot' && t.pay === '聯邦') || (c.key === 'cathay' && t.pay === '國泰卡') || (c.key === 'dbs' && t.pay === '星展'));
-    const tags = cItems.map(x => `<span class="tag">${x.item} ${fmt(x.amt)}</span>`).join(' ');
+
+  // Cash inline tags
+  const cashItems = monthTx.filter(t => t.pay === '現金');
+  document.getElementById('cash-tx-tags').innerHTML = cashItems.map(t =>
+    `<span class="tag">${t.cat}｜${t.item} <b>${fmt(t.amt)}</b><button class="tag-del" onclick="deleteInlineTx('${t.id}')">×</button></span>`
+  ).join('') || '<span style="font-size:11.5px;color:#64748b;">本月尚無現金明細備註</span>';
+
+  // Transfer inline tags
+  const trItems = monthTx.filter(t => t.pay === '合庫匯款');
+  document.getElementById('tr-tx-tags').innerHTML = trItems.map(t =>
+    `<span class="tag">${t.cat}｜${t.item} <b>${fmt(t.amt)}</b><button class="tag-del" onclick="deleteInlineTx('${t.id}')">×</button></span>`
+  ).join('') || '<span style="font-size:11.5px;color:#64748b;">本月尚無匯款明細</span>';
+
+  // Credit cards with inline add form
+  document.getElementById('cl-cards-list').innerHTML = CARD_DEFS.map(c => {
+    const cItems = monthTx.filter(t => t.pay === c.payName || t.pay === c.key);
+    const tagsHtml = cItems.map(t =>
+      `<span class="tag">${t.cat}｜${t.item} <b>${fmt(t.amt)}</b><button class="tag-del" onclick="deleteInlineTx('${t.id}')">×</button></span>`
+    ).join('');
     return `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">
-        <div style="flex:1;">
-          <div style="font-weight:600;font-size:13px;">${c.name}</div>
-          <div style="margin-top:3px;">${tags || '<span style="font-size:11px;color:#64748b;">本月無額外大額備註</span>'}</div>
+      <div class="cc-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="font-weight:700;font-size:13.5px;">${c.title}</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11.5px;color:var(--muted);">帳單實繳：</span>
+            <input type="number" id="card-${c.key}" value="${e[c.key] || 0}" style="width:115px;text-align:right;font-weight:700;" onchange="recalcClosing()" />
+          </div>
         </div>
-        <input type="number" id="card-${c.key}" value="${e[c.key] || 0}" style="width:120px;text-align:right;" onchange="recalcClosing()" />
+        <div style="margin-top:6px;">${tagsHtml || '<span style="font-size:11px;color:#64748b;">尚未登錄 $1,000+ 大額或固定水電明細</span>'}</div>
+        <div class="cc-inline-form">
+          <select id="cc-cat-${c.key}">
+            <option value="日常採買">🛒 日常採買</option>
+            <option value="美食餐飲">🍽️ 美食餐飲</option>
+            <option value="房貸住居">🏠 水電住居</option>
+            <option value="休閒娛樂">🎡 休閒娛樂</option>
+            <option value="親子育兒">👶 親子育兒</option>
+            <option value="交通養車">🚗 交通養車</option>
+            <option value="稅金/保險">🛡️ 稅金/保險</option>
+          </select>
+          <input type="text" id="cc-item-${c.key}" placeholder="${c.placeholder}" />
+          <input type="number" id="cc-amt-${c.key}" placeholder="金額" />
+          <button class="btn btn-primary" onclick="addInlineTx('${c.payName}', 'cc-${c.key}')">＋ 記</button>
+        </div>
       </div>
     `;
   }).join('');
 
-  document.getElementById('cl-month-tx-list').innerHTML = monthTx.length ? `
-    <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">本月已登錄明細（共 ${monthTx.length} 筆）：</div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;">
-      ${monthTx.map(t => `<span class="tag">${t.cat}｜${t.item} <b>${fmt(t.amt)}</b> (${t.pay})</span>`).join('')}
-    </div>
-  ` : '<div style="font-size:12px;color:#64748b;">本月尚無隨手記明細</div>';
-
   recalcClosing();
+}
+
+function addInlineTx(payName, prefix) {
+  const ym = document.getElementById('closing-ym').value || '2026-11';
+  const [y, m] = ym.split('-').map(Number);
+  const cat = document.getElementById(`${prefix === 'cash' ? 'cash-cat' : (prefix === 'tr' ? 'tr-cat' : 'cc-cat-' + prefix.slice(3))}`).value;
+  const itemEl = document.getElementById(`${prefix === 'cash' ? 'cash-item' : (prefix === 'tr' ? 'tr-item' : 'cc-item-' + prefix.slice(3))}`);
+  const amtEl = document.getElementById(`${prefix === 'cash' ? 'cash-amt' : (prefix === 'tr' ? 'tr-amt' : 'cc-amt-' + prefix.slice(3))}`);
+  const item = itemEl.value.trim();
+  const amt = Number(amtEl.value) || 0;
+  if (!item || amt <= 0) { showToast('⚠️ 請輸入項目與金額'); return; }
+
+  state.tx.unshift({
+    id: 'tx_' + Date.now(),
+    y, m, d: `${ym}-15`, cat, item, amt, pay: payName, who: state.who
+  });
+
+  if (payName === '合庫匯款' && state.monthly[ym]) {
+    state.monthly[ym].exp.transfer = (Number(state.monthly[ym].exp.transfer) || 0) + amt;
+  }
+  saveState();
+  itemEl.value = '';
+  amtEl.value = '';
+  renderClosing();
+  showToast(`✅ 已登錄於【${payName}】：${item} ${fmt(amt)}`);
+}
+
+function deleteInlineTx(id) {
+  state.tx = state.tx.filter(t => t.id !== id);
+  saveState();
+  renderClosing();
+  showToast('已刪除該筆明細');
 }
 
 function addAtm(amt) {
@@ -1140,7 +1282,7 @@ function recalcClosing() {
   const totInc = inc.leo_sal + inc.dd_sal + inc.bonus + inc.tax_refund + inc.stock + inc.div;
   document.getElementById('cl-inc-sum').textContent = `本月總收入：${fmt(totInc)}`;
 
-  // Wallet calculation
+  // Wallet math (Zero double counting: cashSpent cancels out when actualEnd is provided)
   const wStart = Number(document.getElementById('w-start').value) || 0;
   const wAtm = Number(document.getElementById('w-atm').value) || 0;
   const cashSpent = state.tx.filter(t => t.y === y && t.m === m && t.pay === '現金').reduce((s, t) => s + Number(t.amt || 0), 0);
@@ -1148,15 +1290,14 @@ function recalcClosing() {
   const rawActual = document.getElementById('w-actual-end').value;
   const hasActual = rawActual !== '' && !isNaN(Number(rawActual));
   const actualEnd = hasActual ? Number(rawActual) : expectedEnd;
-  const unrecordedCash = hasActual ? Math.max(0, expectedEnd - actualEnd) : 0;
   const histCash = state.monthly[ym]?.exp?.cash || 0;
-  const realCashExp = (cashSpent > 0 || hasActual || wAtm > 0) ? (cashSpent + unrecordedCash) : histCash;
+  const realCashExp = hasActual ? Math.max(0, wStart + wAtm - actualEnd) : ((cashSpent > 0 || wAtm > 0) ? cashSpent : histCash);
 
   document.getElementById('w-recorded-spent').textContent = fmt(cashSpent);
   document.getElementById('w-expected-end').textContent = `推算應剩：${fmt(expectedEnd)}`;
   document.getElementById('w-unrecorded-note').textContent = hasActual
-    ? `未列明細零星現金：${fmt(unrecordedCash)}（下月起始將自動帶入 ${fmt(actualEnd)}）`
-    : `留空則下月起始自動結轉 ${fmt(expectedEnd)}`;
+    ? `實際總花費 = ${fmt(wStart + wAtm - actualEnd)}（含未列明細 ${fmt(Math.max(0, expectedEnd - actualEnd))}）`
+    : `留空則下月自動結轉 ${fmt(expectedEnd)}`;
   document.getElementById('wallet-real-exp-badge').textContent = `本月計入現金生活費：${fmt(realCashExp)}`;
 
   const expObj = {
@@ -1228,44 +1369,15 @@ function saveCurrentClosing() {
   };
   const [y, m] = ym.split('-').map(Number);
   const cashSpent = state.tx.filter(t => t.y === y && t.m === m && t.pay === '現金').reduce((s, t) => s + Number(t.amt || 0), 0);
-  const expEnd = state.wallets[ym].start + state.wallets[ym].atm - cashSpent;
-  const unrec = rawAct === '' ? 0 : Math.max(0, expEnd - Number(rawAct));
-  if (cashSpent > 0 || rawAct !== '' || state.wallets[ym].atm > 0) {
-    e.cash = cashSpent + unrec;
+  if (rawAct !== '') {
+    e.cash = Math.max(0, state.wallets[ym].start + state.wallets[ym].atm - Number(rawAct));
+  } else if (cashSpent > 0 || state.wallets[ym].atm > 0) {
+    e.cash = cashSpent;
   }
   e.excel_exp = e.mortgage + e.mgmt + e.gas + e.parking + e.cram + e.piano + e.braces + e.car_tax + e.insurance + e.hongbao + e.transfer + e.esun + e.fubon_l + e.fubon_c + e.ubot + e.cathay + e.dbs + e.cash;
 
   saveState();
-  showToast(`✅ 已儲存 ${ym} 結帳與錢包結轉！`);
-}
-
-function addQuickTx() {
-  const dateStr = document.getElementById('q-date').value || '2026-11-15';
-  const [y, m] = dateStr.split('-').map(Number);
-  const cat = document.getElementById('q-cat').value;
-  const item = document.getElementById('q-item').value.trim();
-  const amt = Number(document.getElementById('q-amt').value) || 0;
-  const pay = document.getElementById('q-pay').value;
-  if (!item || amt <= 0) {
-    showToast('⚠️ 請輸入項目名稱與正確金額');
-    return;
-  }
-  const dup = state.tx.find(t => t.y === y && t.m === m && t.pay === pay && Number(t.amt) === amt);
-  if (dup && !confirm(`提醒：本月已有相同管道 (${pay}) 且金額同為 NT$ ${amt} 的「${dup.item}」，確定仍要新增嗎？`)) {
-    return;
-  }
-  state.tx.unshift({
-    id: 'tx_' + Date.now(),
-    y, m, d: dateStr, cat, item, amt, pay, who: state.who
-  });
-  if (pay === '合庫匯款' && state.monthly[dateStr.slice(0, 7)]) {
-    state.monthly[dateStr.slice(0, 7)].exp.transfer = (state.monthly[dateStr.slice(0, 7)].exp.transfer || 0) + amt;
-  }
-  saveState();
-  document.getElementById('q-item').value = '';
-  document.getElementById('q-amt').value = '';
-  renderClosing();
-  showToast(`✅ 已新增：${item} (${fmt(amt)})`);
+  showToast(`✅ 已儲存並覆蓋 ${ym} 結帳資料！`);
 }
 
 function renderTxHistory() {
@@ -1301,7 +1413,7 @@ function deleteTx(id) {
   showToast('已刪除該筆明細');
 }
 
-/* ==================== TAB 3: ASSETS & MORTGAGE ==================== */
+/* ==================== TAB 3: ASSETS & 360-PERIOD MORTGAGE ==================== */
 function renderAssets() {
   const bankSum = state.banks.reduce((s, b) => s + (Number(b.bal) || 0), 0);
   const wCash = getWalletEnd('2026-11');
@@ -1314,7 +1426,7 @@ function renderAssets() {
   document.getElementById('ast-kpis').innerHTML = `
     <div class="kpi"><div class="kpi-label">現金與定存總額（11帳戶＋錢包）</div><div class="kpi-val c-blue">${fmt(bankSum + wCash)}</div></div>
     <div class="kpi green"><div class="kpi-label">台股 / ETF 總現值</div><div class="kpi-val c-green">${fmt(stVal)}</div><div class="kpi-note">未實現損益：${fmt(stPnl)}</div></div>
-    <div class="kpi red"><div class="kpi-label">合庫房貸剩餘本金</div><div class="kpi-val c-red">${fmt(mortBal)}</div></div>
+    <div class="kpi red"><div class="kpi-label">合庫房貸剩餘本金 (第75期後)</div><div class="kpi-val c-red">${fmt(mortBal)}</div></div>
     <div class="kpi purple"><div class="kpi-label">扣除房貸後真實淨資產</div><div class="kpi-val c-purple">${fmt(netWorth)}</div></div>
   `;
 
@@ -1359,19 +1471,101 @@ function saveBanksAndStocks() {
 }
 
 function renderMortgage() {
-  const bal = Number(document.getElementById('mg-bal').value) || 0;
+  const bal = Number(document.getElementById('mg-bal').value) || 5084550;
   const rate = Number(document.getElementById('mg-rate').value) || 2.188;
   const extra = Number(document.getElementById('mg-extra').value) || 0;
   state.mortgage = { bal, rate, extra };
   saveState();
   const simBal = Math.max(0, bal - extra);
-  const monthlyInterest = Math.round(simBal * (rate / 100) / 12);
-  const monthlyPrincipal = Math.max(0, 22892 - monthlyInterest);
-  const savedInterestPerYr = Math.round(extra * (rate / 100));
+  const nextInt = Math.round(simBal * (rate / 100) / 12);
+  const nextPrin = Math.max(0, 22892 - nextInt);
+  const savedPerYr = Math.round(extra * (rate / 100));
   document.getElementById('mg-result').innerHTML = `
-    模擬還本後餘額：<b class="c-blue">${fmt(simBal)}</b> ｜ 下期預估利息：<b class="c-amber">${fmt(monthlyInterest)}</b> ｜ 償還本金：<b class="c-green">${fmt(monthlyPrincipal)}</b>
-    ${extra > 0 ? `<div style="margin-top:4px;color:#34d399;">💡 單筆提前還本 ${fmt(extra)}，每年可節省利息約 ${fmt(savedInterestPerYr)}</div>` : ''}
+    模擬還本後餘額：<b class="c-blue">${fmt(simBal)}</b> ｜ 第 76 期預估利息：<b class="c-amber">${fmt(nextInt)}</b> ｜ 第 76 期本金：<b class="c-green">${fmt(nextPrin)}</b>
+    ${extra > 0 ? `<div style="margin-top:4px;color:#34d399;">💡 單筆提前還本 ${fmt(extra)}，每年可省利息約 ${fmt(savedPerYr)}</div>` : ''}
   `;
+  renderMortgageSchedule();
+}
+
+/* Generate full 360-period amortization anchored at Period 75 = 2026/11/24 */
+function build360MortgageSchedule() {
+  const rate = (Number(state.mortgage.rate) || 2.188) / 100;
+  const rMonth = rate / 12;
+  const extra = Number(state.mortgage.extra) || 0;
+  const pmt = 22892;
+  const rows = [];
+
+  // Anchor: Period 75 is 2026/11/24 (month index = 2026*12 + 10)
+  // Period 1 is 74 months earlier: 2020/09/24
+  const anchorMonthIdx = 2026 * 12 + 10; // 0-based month: 10 = Nov
+  const period1MonthIdx = anchorMonthIdx - 74;
+
+  // Backward from Period 75 (end bal 5,084,550, prin 13,596, int 9,296)
+  const backRows = [];
+  let balAfter = 5084550;
+  for (let p = 75; p >= 1; p--) {
+    let prin, intr, balBefore;
+    if (p === 75) {
+      prin = 13596; intr = 9296; balBefore = 5098146;
+    } else {
+      // balBefore * (1 + rMonth) - pmt = balAfter => balBefore = (balAfter + pmt) / (1 + rMonth)
+      balBefore = Math.round((balAfter + pmt) / (1 + rMonth));
+      intr = Math.round(balBefore * rMonth);
+      prin = pmt - intr;
+    }
+    const mIdx = period1MonthIdx + (p - 1);
+    const yr = Math.floor(mIdx / 12);
+    const mo = (mIdx % 12) + 1;
+    backRows.push({ p, yr, date: `${yr}/${String(mo).padStart(2,'0')}/24`, pmt, prin, intr, bal: balAfter });
+    balAfter = balBefore;
+  }
+  backRows.reverse();
+  rows.push(...backRows);
+
+  // Forward from Period 76 to 360 (applying optional extra prepayment after Period 75)
+  let curBal = Math.max(0, (Number(state.mortgage.bal) || 5084550) - extra);
+  for (let p = 76; p <= 360; p++) {
+    if (curBal <= 0) break;
+    const intr = Math.round(curBal * rMonth);
+    let prin = pmt - intr;
+    let actualPmt = pmt;
+    if (prin > curBal) {
+      prin = curBal;
+      actualPmt = prin + intr;
+    }
+    curBal = Math.max(0, curBal - prin);
+    const mIdx = period1MonthIdx + (p - 1);
+    const yr = Math.floor(mIdx / 12);
+    const mo = (mIdx % 12) + 1;
+    rows.push({ p, yr, date: `${yr}/${String(mo).padStart(2,'0')}/24`, pmt: actualPmt, prin, intr, bal: curBal });
+  }
+  return rows;
+}
+
+function renderMortgageSchedule() {
+  const selYr = Number(document.getElementById('mg-year-sel').value) || 2026;
+  const all = build360MortgageSchedule();
+  const yrRows = all.filter(r => r.yr === selYr);
+  const sumPmt = yrRows.reduce((s, r) => s + r.pmt, 0);
+  const sumPrin = yrRows.reduce((s, r) => s + r.prin, 0);
+  const sumInt = yrRows.reduce((s, r) => s + r.intr, 0);
+  document.getElementById('mg-year-summary').textContent =
+    `${selYr} 年度共 ${yrRows.length} 期｜年繳總額 ${fmt(sumPmt)}｜償還本金 ${fmt(sumPrin)}｜支付利息 ${fmt(sumInt)}`;
+
+  document.getElementById('mg-schedule-tbody').innerHTML = yrRows.map(r => {
+    const pct = r.pmt ? ((r.prin / r.pmt) * 100).toFixed(1) : '0.0';
+    return `
+      <tr class="${r.p === 75 ? 'row-highlight' : ''}">
+        <td style="font-weight:700;">第 ${r.p} 期 ${r.p === 75 ? '<span class="tag">基準期</span>' : ''}</td>
+        <td>${r.date}</td>
+        <td class="num">${fmt(r.pmt)}</td>
+        <td class="num c-green" style="font-weight:700;">${fmt(r.prin)}</td>
+        <td class="num c-amber">${fmt(r.intr)}</td>
+        <td class="num">${pct}%</td>
+        <td class="num c-blue" style="font-weight:700;">${fmt(r.bal)}</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">此年度已全數清償完畢</td></tr>';
 }
 
 function renderRsu() {
@@ -1525,16 +1719,10 @@ function addHongbaoEntry() {
   const type = document.getElementById('hb-new-type').value;
   const who = document.getElementById('hb-new-who').value.trim();
   const amt = Number(document.getElementById('hb-new-amt').value) || 0;
-  if (!who || amt <= 0) {
-    showToast('⚠️ 請輸入對象與金額');
-    return;
-  }
+  if (!who || amt <= 0) { showToast('⚠️ 請輸入對象與金額'); return; }
   if (!state.hbYears[yr]) state.hbYears[yr] = { out: [], in: [] };
-  if (type === 'out') {
-    state.hbYears[yr].out.push({ who, amt });
-  } else {
-    state.hbYears[yr].in.push({ from: who, amt, target: type });
-  }
+  if (type === 'out') state.hbYears[yr].out.push({ who, amt });
+  else state.hbYears[yr].in.push({ from: who, amt, target: type });
   saveState();
   document.getElementById('hb-new-who').value = '';
   document.getElementById('hb-new-amt').value = '';
@@ -1545,10 +1733,7 @@ function addHongbaoEntry() {
 function copyLastYearHbOut() {
   const yr = document.getElementById('hb-year-sel').value;
   const prev = String(Number(yr) - 1);
-  if (!state.hbYears[prev] || !state.hbYears[prev].out.length) {
-    showToast('前一年度無包出名單可複製');
-    return;
-  }
+  if (!state.hbYears[prev] || !state.hbYears[prev].out.length) { showToast('前一年度無包出名單可複製'); return; }
   state.hbYears[yr] = state.hbYears[yr] || { out: [], in: [] };
   state.hbYears[yr].out = JSON.parse(JSON.stringify(state.hbYears[prev].out));
   saveState();
@@ -1565,67 +1750,24 @@ function saveGasUrl() {
   showToast('✅ 已儲存 Google Apps Script 網址');
 }
 
-function fetchJsonp(urlWithParams) {
-  return new Promise((resolve, reject) => {
-    const cbName = '_gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-    const script = document.createElement('script');
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error('連線逾時，請確認 Apps Script 權限已設為「所有人」且已部署最新版本'));
-    }, 12000);
-    function cleanup() {
-      clearTimeout(timer);
-      delete window[cbName];
-      if (script.parentNode) script.parentNode.removeChild(script);
-    }
-    window[cbName] = function(data) {
-      cleanup();
-      resolve(data);
-    };
-    const sep = urlWithParams.indexOf('?') >= 0 ? '&' : '?';
-    script.src = urlWithParams + sep + 'callback=' + cbName;
-    script.onerror = function() {
-      cleanup();
-      reject(new Error('無法連線至 Google Apps Script，請確認網址結尾為 /exec 且權限為「所有人」'));
-    };
-    document.body.appendChild(script);
-  });
-}
-
 async function pushToCloud() {
   const url = document.getElementById('gas-url').value.trim();
   if (!url) { showToast('⚠️ 請先貼上 Google Apps Script Web App 網址'); return; }
   saveGasUrl();
   const st = document.getElementById('sync-status');
-  st.textContent = '⏳ 正在將完整 349 筆數據推送至 Google 試算表...';
+  st.textContent = '⏳ 正在將完整資料推送至 Google 試算表...';
   try {
-    const bodyStr = JSON.stringify({ action: 'push', payload: state, updatedAt: new Date().toISOString() });
     await fetch(url, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: bodyStr
+      body: JSON.stringify({ action: 'push', payload: state, updatedAt: new Date().toISOString() })
     });
-    st.textContent = `✅ 推送完成（${new Date().toLocaleTimeString()}）！請重新整理 Google 試算表確認 AppDB 分頁 A1 已更新。`;
+    st.textContent = `✅ 推送完成（${new Date().toLocaleTimeString()}）！請重新整理 Google 試算表確認已更新。`;
     showToast('✅ 已推送至雲端試算表');
   } catch (err) {
     st.textContent = '❌ 推送失敗：' + err.message;
   }
-}
-
-function applyPulledData(data, st) {
-  const rawObj = data && data.payload ? data.payload : data;
-  if (rawObj && Array.isArray(rawObj.tx)) {
-    state = Object.assign(createInitialState(), rawObj);
-    state.gasUrl = document.getElementById('gas-url').value.trim() || state.gasUrl;
-    saveState();
-    document.getElementById('tx-count-badge').textContent = state.tx.length;
-    st.textContent = `✅ 拉取成功（${new Date().toLocaleTimeString()}），已同步 ${state.tx.length} 筆明細！`;
-    showToast('✅ 已從雲端同步最新資料');
-    renderOverview();
-    return true;
-  }
-  return false;
 }
 
 async function pullFromCloud() {
@@ -1635,20 +1777,20 @@ async function pullFromCloud() {
   const st = document.getElementById('sync-status');
   st.textContent = '⏳ 正在從 Google 試算表拉取最新資料...';
   try {
-    const res = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=pull&t=' + Date.now(), { cache: 'no-store' });
-    const text = await res.text();
-    const data = JSON.parse(text);
-    if (applyPulledData(data, st)) return;
-    st.textContent = '⚠️ 雲端尚無 v4.6 資料，請先按「⬆️ 立即推送至雲端 (Push)」。';
-  } catch (err) {
-    // Fallback to JSONP when CORS/fetch blocks direct response reading
-    try {
-      const data = await fetchJsonp(url + '?action=pull&t=' + Date.now());
-      if (applyPulledData(data, st)) return;
-      st.textContent = '⚠️ 雲端尚無 v4.6 資料，請先按「⬆️ 立即推送至雲端 (Push)」。';
-    } catch (jpErr) {
-      st.textContent = '❌ 拉取失敗：' + jpErr.message;
+    const res = await fetch(url + '?action=pull&t=' + Date.now(), { redirect: 'follow' });
+    const data = await res.json();
+    const payload = data.payload || data;
+    if (payload && payload.tx) {
+      state = payload;
+      saveState();
+      st.textContent = `✅ 拉取成功（${new Date().toLocaleTimeString()}），已同步 ${state.tx.length} 筆明細！`;
+      showToast('✅ 已從雲端同步最新資料');
+      renderOverview();
+    } else {
+      st.textContent = '⚠️ 雲端尚無資料或格式不符，請先從電腦按「推送至雲端」。';
     }
+  } catch (err) {
+    st.textContent = '❌ 拉取失敗：' + err.message;
   }
 }
 
@@ -1660,28 +1802,6 @@ function downloadSelfHtml() {
   a.download = 'index.html';
   a.click();
   showToast('⬇️ 已下載完整獨立網頁 index.html');
-}
-
-function copyGasCode() {
-  const code = `function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('AppDB') || ss.insertSheet('AppDB');
-  var raw = String(sheet.getRange('A1').getValue() || '{}');
-  var cb = (e && e.parameter && e.parameter.callback) ? e.parameter.callback : '';
-  if (cb) {
-    return ContentService.createTextOutput(cb + '(' + raw + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return ContentService.createTextOutput(raw).setMimeType(ContentService.MimeType.JSON);
-}
-function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('AppDB') || ss.insertSheet('AppDB');
-  var body = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
-  if (body) sheet.getRange('A1').setValue(body);
-  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
-}`;
-  navigator.clipboard.writeText(code);
-  showToast('📋 已複製支援雙機同步的 Code.gs 至剪貼簿');
 }
 
 function exportJson() {
@@ -1741,6 +1861,8 @@ function resetToExcelAligned() {
 }
 
 // Init
+initMonthDropdown();
+initMortgageYearDropdown();
 document.getElementById('tx-count-badge').textContent = state.tx.length;
 renderOverview();
 </script>
