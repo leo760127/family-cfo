@@ -417,9 +417,12 @@
         <div class="cc-inline-form">
           <select id="cash-cat">
             <option value="美食餐飲">🍽️ 美食餐飲</option>
-            <option value="日常採買">🛒 日常採買</option>
+            <option value="日常購物">🛒 日常購物</option>
+            <option value="住居水電">🏠 住居水電</option>
+            <option value="交通養車">🚗 交通養車</option>
             <option value="親子育兒">👶 親子育兒</option>
             <option value="休閒娛樂">🎡 休閒娛樂</option>
+            <option value="稅金/保險">🛡️ 稅金/保險</option>
             <option value="人情紅包">🧧 人情紅包</option>
           </select>
           <input type="text" id="cash-item" placeholder="現金明細備註（選填，例：菜市場、剪頭髮、紅包）" />
@@ -458,13 +461,14 @@
           <!-- Inline Bank Transfer / Debit Entry -->
           <div class="cc-inline-form">
             <select id="tr-cat">
-              <option value="房貸住居">🏠 房貸住居</option>
-              <option value="親子育兒">👶 親子育兒</option>
-              <option value="稅金/保險">🛡️ 稅金/保險</option>
-              <option value="交通養車">🚗 交通養車</option>
-              <option value="日常採買">🛒 日常採買</option>
-              <option value="醫療保健">🏥 醫療保健</option>
-              <option value="人情紅包">🧧 人情紅包</option>
+              <option value="美食餐飲">🍽️ 美食餐飲</option>
+            <option value="日常購物">🛒 日常購物</option>
+            <option value="住居水電">🏠 住居水電</option>
+            <option value="交通養車">🚗 交通養車</option>
+            <option value="親子育兒">👶 親子育兒</option>
+            <option value="休閒娛樂">🎡 休閒娛樂</option>
+            <option value="稅金/保險">🛡️ 稅金/保險</option>
+            <option value="人情紅包">🧧 人情紅包</option>
             </select>
             <input type="text" id="tr-item" placeholder="匯款或扣款項目（例：房貸、補習費、天然氣、濾心）" />
             <input type="number" id="tr-amt" placeholder="金額" />
@@ -506,14 +510,13 @@
             </select>
             <select id="f-tx-cat" onchange="renderTxHistory()">
               <option value="ALL">全部分類</option>
-              <option value="房貸住居">房貸住居</option>
-              <option value="親子育兒">親子育兒</option>
-              <option value="日常採買">日常採買</option>
               <option value="美食餐飲">美食餐飲</option>
-              <option value="休閒娛樂">休閒娛樂</option>
+              <option value="日常購物">日常購物</option>
+              <option value="住居水電">住居水電</option>
               <option value="交通養車">交通養車</option>
+              <option value="親子育兒">親子育兒</option>
+              <option value="休閒娛樂">休閒娛樂</option>
               <option value="稅金/保險">稅金/保險</option>
-              <option value="醫療保健">醫療保健</option>
               <option value="人情紅包">人情紅包</option>
             </select>
             <input type="text" id="f-tx-kw" placeholder="搜尋關鍵字（原燒、HASA、Costco...）" oninput="renderTxHistory()" />
@@ -1199,14 +1202,26 @@ function renderOverview() {
     }
   });
 
+  function normalizeCatName(rawCat) {
+    if (!rawCat) return '日常購物';
+    if (rawCat === '日常採買') return '日常購物';
+    if (rawCat === '房貸住居') return '住居水電';
+    if (rawCat === '醫療保健') return '稅金/保險';
+    return rawCat;
+  }
   const catMap = {
-    '房貸住居': totMort + totFixed,
+    '美食餐飲': 0,
+    '日常購物': 0,
+    '住居水電': totMort + totFixed,
+    '交通養車': 0,
     '親子育兒': totEdu,
+    '休閒娛樂': 0,
     '稅金/保險': totTax + totIns,
-    '日常採買': 0, '美食餐飲': 0, '休閒娛樂': 0, '交通養車': 0, '醫療保健': 0, '人情紅包': 0
+    '人情紅包': 0
   };
   state.tx.filter(t => t.y === yr).forEach(t => {
-    catMap[t.cat] = (catMap[t.cat] || 0) + (Number(t.amt) || 0);
+    const nc = normalizeCatName(t.cat);
+    catMap[nc] = (catMap[nc] || 0) + (Number(t.amt) || 0);
   });
 
   const sortedCats = Object.entries(catMap).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
@@ -1440,13 +1455,14 @@ function renderClosing() {
         <div style="margin-top:6px;">${tagsHtml || '<span style="font-size:11px;color:#64748b;">尚未登錄 $1,000+ 大額或固定水電明細</span>'}</div>
         <div class="cc-inline-form">
           <select id="cc-cat-${c.key}">
-            <option value="日常採買">🛒 日常採買</option>
             <option value="美食餐飲">🍽️ 美食餐飲</option>
-            <option value="房貸住居">🏠 水電住居</option>
-            <option value="休閒娛樂">🎡 休閒娛樂</option>
-            <option value="親子育兒">👶 親子育兒</option>
+            <option value="日常購物">🛒 日常購物</option>
+            <option value="住居水電">🏠 住居水電</option>
             <option value="交通養車">🚗 交通養車</option>
+            <option value="親子育兒">👶 親子育兒</option>
+            <option value="休閒娛樂">🎡 休閒娛樂</option>
             <option value="稅金/保險">🛡️ 稅金/保險</option>
+            <option value="人情紅包">🧧 人情紅包</option>
           </select>
           <input type="text" id="cc-item-${c.key}" placeholder="${c.placeholder}" />
           <input type="number" id="cc-amt-${c.key}" placeholder="金額" />
@@ -1543,8 +1559,10 @@ function recalcClosing() {
   const rawActual = document.getElementById('w-actual-end').value;
   const hasActual = rawActual !== '' && !isNaN(Number(rawActual));
   const actualEnd = hasActual ? Number(rawActual) : expectedEnd;
-  const histCash = state.monthly[ym]?.exp?.cash || 0;
-  const realCashExp = hasActual ? Math.max(0, wStart + wAtm - actualEnd) : ((cashSpent > 0 || wAtm > 0) ? cashSpent : histCash);
+  const histCash = Number(state.monthly[ym]?.exp?.cash || 0);
+  const realCashExp = hasActual
+    ? Math.max(0, wStart + wAtm - actualEnd)
+    : (cashSpent > 0 ? cashSpent : (wAtm > 0 ? Math.max(0, wStart + wAtm - expectedEnd) : histCash));
 
   document.getElementById('w-recorded-spent').textContent = fmt(cashSpent);
   document.getElementById('w-expected-end').textContent = `推算應剩：${fmt(expectedEnd)}`;
@@ -1606,17 +1624,22 @@ function saveCurrentClosing() {
   e.transfer = rec.bank_total;
 
   const rawAct = document.getElementById('w-actual-end').value;
+  const parsedStart = Number(document.getElementById('w-start').value) || 0;
+  const parsedAtm = Number(document.getElementById('w-atm').value) || 0;
+  const parsedAct = rawAct === '' ? null : Number(rawAct);
   state.wallets[ym] = {
-    start: Number(document.getElementById('w-start').value) || 0,
-    atm: Number(document.getElementById('w-atm').value) || 0,
-    actualEnd: rawAct === '' ? null : Number(rawAct)
+    start: parsedStart,
+    atm: parsedAtm,
+    actualEnd: parsedAct
   };
   const [y, m] = ym.split('-').map(Number);
   const cashSpent = state.tx.filter(t => t.y === y && t.m === m && t.pay === '現金').reduce((s, t) => s + Number(t.amt || 0), 0);
-  if (rawAct !== '') {
-    e.cash = Math.max(0, state.wallets[ym].start + state.wallets[ym].atm - Number(rawAct));
-  } else if (cashSpent > 0 || state.wallets[ym].atm > 0) {
+  if (parsedAct !== null && !isNaN(parsedAct)) {
+    e.cash = Math.max(0, parsedStart + parsedAtm - parsedAct);
+  } else if (cashSpent > 0) {
     e.cash = cashSpent;
+  } else if (parsedAtm > 0) {
+    e.cash = parsedAtm;
   }
   e.excel_exp = e.cash + rec.bank_total + cardsSum;
 
@@ -2226,11 +2249,15 @@ async function pullFromCloud() {
     const data = await res.json();
     const payload = data.payload || data;
     if (payload && payload.tx) {
-      state = payload;
+      state = Object.assign(createInitialState(), payload);
+      if (!state.wallets || typeof state.wallets !== 'object') state.wallets = {};
       saveState();
-      st.textContent = `✅ 拉取成功（${new Date().toLocaleTimeString()}），已同步 ${state.tx.length} 筆明細！`;
+      st.textContent = `✅ 拉取成功（${new Date().toLocaleTimeString()}），已同步 ${state.tx.length} 筆明細與錢包紀錄！`;
       showToast('✅ 已從雲端同步最新資料');
       renderOverview();
+      if (!document.getElementById('tab-ledger').classList.contains('hidden')) {
+        renderClosing();
+      }
     } else {
       st.textContent = '⚠️ 雲端尚無資料或格式不符，請先從電腦按「推送至雲端」。';
     }
