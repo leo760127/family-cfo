@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="家庭財務戰情室" />
-<title>家庭財務戰情室 PWA v5.0（股息與損益雙柱圖 × 動態月份選單）</title>
+<title>家庭財務戰情室 PWA v5.2（手機收入雙欄優化＋RSU解鎖/授予年份可編輯版）</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -96,7 +96,13 @@
   .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
   .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
   @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 600px) { .kpi-grid, .kpi-grid-3 { grid-template-columns: 1fr; } }
+  .inc-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  @media (max-width: 960px) { .inc-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) {
+    .kpi-grid, .kpi-grid-3 { grid-template-columns: 1fr; }
+    .inc-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+    .inc-grid input { font-size: 15px; padding: 8px 10px; }
+  }
   .kpi {
     background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
     padding: 14px 16px; border-left: 3px solid var(--blue);
@@ -226,7 +232,7 @@
       <div>
         <div class="brand-title">
           家庭財務戰情室
-          <span class="badge-ver">PWA v5.0 完整正式版</span>
+          <span class="badge-ver">PWA v5.2 正式版</span>
         </div>
         <div class="brand-sub">Leo &amp; 丁丁 · 現金/匯款/信用卡三大管道 × 美股持股→美金→台幣三步驟 × 30年房貸</div>
       </div>
@@ -361,13 +367,15 @@
           </div>
           <div style="font-weight:700;color:#34d399;" id="cl-inc-sum"></div>
         </div>
-        <div class="kpi-grid" style="grid-template-columns:repeat(6,1fr);margin-bottom:0;">
-          <div><div class="kpi-label">Leo 薪資 (實領)</div><input type="number" id="in-leo-sal" style="width:100%" onchange="recalcClosing()" /></div>
-          <div><div class="kpi-label">丁丁 薪資 (實領)</div><input type="number" id="in-dd-sal" style="width:100%" onchange="recalcClosing()" /></div>
-          <div><div class="kpi-label">年終 / 獎金</div><input type="number" id="in-bonus" style="width:100%" onchange="recalcClosing()" /></div>
-          <div><div class="kpi-label c-blue">退稅入帳</div><input type="number" id="in-tax-refund" style="width:100%" onchange="recalcClosing()" /></div>
-          <div><div class="kpi-label">股票已實現</div><input type="number" id="in-stock" style="width:100%" onchange="recalcClosing()" /></div>
-          <div><div class="kpi-label">ETF / 個股股息</div><input type="number" id="in-div" style="width:100%" onchange="recalcClosing()" /></div>
+        <div class="inc-grid">
+          <div><div class="kpi-label">💰 Leo 薪水</div><input type="number" id="in-leo-sal" style="width:100%" placeholder="0" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label">💰 丁丁 薪水</div><input type="number" id="in-dd-sal" style="width:100%" placeholder="0" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label c-amber">🧧 Leo 年終</div><input type="number" id="in-leo-yearend" style="width:100%" placeholder="0" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label c-amber">🧧 丁丁 年終</div><input type="number" id="in-dd-yearend" style="width:100%" placeholder="0" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label">🎁 獎金</div><input type="number" id="in-bonus" style="width:100%" placeholder="0" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label c-blue">📑 退稅</div><input type="number" id="in-tax-refund" style="width:100%" placeholder="0" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label c-green">💵 股息</div><input type="number" id="in-div" style="width:100%" placeholder="0" onchange="recalcClosing()" /></div>
+          <div><div class="kpi-label c-purple">📈 已實現損益</div><input type="number" id="in-stock" style="width:100%" placeholder="0" onchange="recalcClosing()" /></div>
         </div>
       </div>
 
@@ -544,25 +552,21 @@
       </div>
 
       <div class="espp-pipeline">
-        <!-- STEP 1: Shares (RSU + ESPP) -->
+        <!-- STEP 1: Current Holdings & Unvested RSU -->
         <div class="pipe-card s1">
           <div>
             <span class="step-badge" style="background:rgba(59,130,246,0.2);color:#60a5fa;">步驟 ① · 美股持股</span>
-            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">RSU 已解鎖 ＋ ESPP 庫存股數</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span style="font-size:12px;color:var(--muted);">ESPP 目前持股 (股)：</span>
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">目前持股 ＋ 未解鎖 RSU 資產</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:12px;color:var(--muted);">目前持股 (股)：</span>
               <input type="number" id="espp-shares" style="width:95px;text-align:right;font-weight:700;" onchange="renderUsPipeline()" />
             </div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
-              <span>RSU 已解鎖可賣 (來自下方矩陣)：</span>
-              <b id="pipe-rsu-vested" class="c-blue">0 股</b>
-            </div>
             <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;">
-              <span>RSU 未解鎖待歸屬：</span>
+              <span>未解鎖 RSU 持股 (隱藏資產)：</span>
               <b id="pipe-rsu-unvested" class="c-amber">0 股</b>
             </div>
             <div style="background:#0f172a;padding:8px 10px;border-radius:8px;margin-bottom:10px;">
-              <div style="font-size:11.5px;color:var(--muted);">可賣持股總市值（ESPP＋已解鎖RSU）</div>
+              <div style="font-size:11.5px;color:var(--muted);">目前持股總市值</div>
               <div style="font-size:18px;font-weight:800;" class="c-blue" id="pipe-s1-twd">NT$ 0</div>
               <div style="font-size:11.5px;color:var(--muted);" id="pipe-s1-usd">USD $0</div>
             </div>
@@ -908,6 +912,7 @@ const DEFAULT_BANKS = [
 const DEFAULT_RSU = {
   price: 205,
   fx: 32.5,
+  vestYears: [2027, 2028, 2029],
   esppShares: 50,
   usdUbs: 2500,
   usdLocal: 1000,
@@ -916,10 +921,9 @@ const DEFAULT_RSU = {
     { date: '2025-01', note: '美股轉入台幣', twd: 132513 }
   ],
   rows: [
-    { grant: '2023 授予', y2024: 40, y2025: 40, y2026: 40, y2027: 40, y2028: 0 },
-    { grant: '2024 授予', y2024: 0, y2025: 35, y2026: 35, y2027: 35, y2028: 35 },
-    { grant: '2025 授予', y2024: 0, y2025: 0, y2026: 45, y2027: 45, y2028: 45 },
-    { grant: '2026 授予', y2024: 0, y2025: 0, y2026: 0, y2027: 50, y2028: 50 }
+    { grantYear: 2024, grant: '2024 授予', vals: [35, 0, 0] },
+    { grantYear: 2025, grant: '2025 授予', vals: [32, 32, 0] },
+    { grantYear: 2026, grant: '2026 授予', vals: [28, 28, 28] }
   ]
 };
 
@@ -953,8 +957,27 @@ function loadState() {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.tx && parsed.tx.length > 0) {
         if (!parsed.gasUrl) parsed.gasUrl = DEFAULT_GAS_URL;
-        if (parsed.rsu && typeof parsed.rsu.esppShares === 'undefined') {
-          parsed.rsu = Object.assign(JSON.parse(JSON.stringify(DEFAULT_RSU)), parsed.rsu);
+        if (parsed.rsu) {
+          if (typeof parsed.rsu.esppShares === 'undefined') {
+            parsed.rsu = Object.assign(JSON.parse(JSON.stringify(DEFAULT_RSU)), parsed.rsu);
+          }
+          if (!Array.isArray(parsed.rsu.vestYears) || parsed.rsu.vestYears.length !== 3) {
+            parsed.rsu.vestYears = [2027, 2028, 2029];
+          }
+          if (Array.isArray(parsed.rsu.rows)) {
+            parsed.rsu.rows.forEach(row => {
+              if (!row.grantYear) {
+                const m = String(row.grant || '').match(/\d{4}/);
+                row.grantYear = m ? Number(m[0]) : 2025;
+              }
+              if (!Array.isArray(row.vals) || row.vals.length !== 3) {
+                row.vals = [Number(row.y2027 || 0), Number(row.y2028 || 0), Number(row.y2029 || 0)];
+              }
+            });
+            if (parsed.rsu.rows.length > 3) {
+              parsed.rsu.rows = parsed.rsu.rows.slice(-3);
+            }
+          }
         }
         return parsed;
       }
@@ -1046,10 +1069,25 @@ function initMortgageYearDropdown() {
 }
 
 /* Helper: Get total US stock + USD TWD valuation */
+function getVestYear(r, idx) {
+  const vy = (r && Array.isArray(r.vestYears) && r.vestYears[idx]) ? Number(r.vestYears[idx]) : (2027 + idx);
+  return vy;
+}
+function getRowCellVal(row, idx) {
+  if (row.vals && Array.isArray(row.vals)) return Number(row.vals[idx] || 0);
+  const keys = ['y2027', 'y2028', 'y2029'];
+  return Number(row[keys[idx]] || 0);
+}
+function setRowCellVal(row, idx, v) {
+  const keys = ['y2027', 'y2028', 'y2029'];
+  row[keys[idx]] = Number(v) || 0;
+  if (!Array.isArray(row.vals) || row.vals.length !== 3) row.vals = [0, 0, 0];
+  row.vals[idx] = Number(v) || 0;
+}
 function getUsTotalTwd() {
   const r = state.rsu;
-  const rsuVested = r.rows.reduce((s, row) => s + (Number(row.y2024)||0) + (Number(row.y2025)||0) + (Number(row.y2026)||0), 0);
-  const sharesUsd = (rsuVested + (Number(r.esppShares)||0)) * (Number(r.price)||205);
+  const rsuUnvested = r.rows.reduce((s, row) => s + getRowCellVal(row, 0) + getRowCellVal(row, 1) + getRowCellVal(row, 2), 0);
+  const sharesUsd = ((Number(r.esppShares)||0) + rsuUnvested) * (Number(r.price)||205);
   const cashUsd = (Number(r.usdUbs)||0) + (Number(r.usdLocal)||0);
   return Math.round((sharesUsd + cashUsd) * (Number(r.fx)||32.5));
 }
@@ -1075,7 +1113,7 @@ function renderOverview() {
     if (!rec) continue;
     const i = rec.inc;
     const e = rec.exp;
-    const mInc = onlyReg ? (i.leo_sal + i.dd_sal + i.div) : (i.leo_sal + i.dd_sal + i.bonus + i.tax_refund + i.stock + i.div);
+    const mInc = onlyReg ? ((i.leo_sal||0) + (i.dd_sal||0) + (i.div||0)) : ((i.leo_sal||0) + (i.dd_sal||0) + (i.leo_yearend||0) + (i.dd_yearend||0) + (i.bonus||0) + (i.tax_refund||0) + (i.stock||0) + (i.div||0));
     const cards = (e.esun||0) + (e.fubon_l||0) + (e.fubon_c||0) + (e.ubot||0) + (e.cathay||0) + ((typeof e.dbs_l === 'number' || typeof e.dbs_d === 'number') ? ((e.dbs_l||0) + (e.dbs_d||0)) : (e.dbs||0));
     const bankTot = (typeof rec.bank_total === 'number') ? rec.bank_total : (e.transfer || 0);
     const mExp = e.excel_exp || (cards + (e.cash||0) + bankTot);
@@ -1338,6 +1376,8 @@ function renderClosing() {
 
   document.getElementById('in-leo-sal').value = rec.inc.leo_sal || '';
   document.getElementById('in-dd-sal').value = rec.inc.dd_sal || '';
+  document.getElementById('in-leo-yearend').value = rec.inc.leo_yearend || '';
+  document.getElementById('in-dd-yearend').value = rec.inc.dd_yearend || '';
   document.getElementById('in-bonus').value = rec.inc.bonus || '';
   document.getElementById('in-tax-refund').value = rec.inc.tax_refund || '';
   document.getElementById('in-stock').value = rec.inc.stock || '';
@@ -1485,12 +1525,14 @@ function recalcClosing() {
   const inc = {
     leo_sal: Number(document.getElementById('in-leo-sal').value) || 0,
     dd_sal: Number(document.getElementById('in-dd-sal').value) || 0,
+    leo_yearend: Number(document.getElementById('in-leo-yearend').value) || 0,
+    dd_yearend: Number(document.getElementById('in-dd-yearend').value) || 0,
     bonus: Number(document.getElementById('in-bonus').value) || 0,
     tax_refund: Number(document.getElementById('in-tax-refund').value) || 0,
     stock: Number(document.getElementById('in-stock').value) || 0,
     div: Number(document.getElementById('in-div').value) || 0
   };
-  const totInc = inc.leo_sal + inc.dd_sal + inc.bonus + inc.tax_refund + inc.stock + inc.div;
+  const totInc = inc.leo_sal + inc.dd_sal + inc.leo_yearend + inc.dd_yearend + inc.bonus + inc.tax_refund + inc.stock + inc.div;
   document.getElementById('cl-inc-sum').textContent = `本月總收入：${fmt(totInc)}`;
 
   // Channel 1: Cash Wallet (zero double counting)
@@ -1541,11 +1583,13 @@ function saveCurrentClosing() {
   const rec = state.monthly[ym];
   rec.inc.leo_sal = Number(document.getElementById('in-leo-sal').value) || 0;
   rec.inc.dd_sal = Number(document.getElementById('in-dd-sal').value) || 0;
+  rec.inc.leo_yearend = Number(document.getElementById('in-leo-yearend').value) || 0;
+  rec.inc.dd_yearend = Number(document.getElementById('in-dd-yearend').value) || 0;
   rec.inc.bonus = Number(document.getElementById('in-bonus').value) || 0;
   rec.inc.tax_refund = Number(document.getElementById('in-tax-refund').value) || 0;
   rec.inc.stock = Number(document.getElementById('in-stock').value) || 0;
   rec.inc.div = Number(document.getElementById('in-div').value) || 0;
-  rec.inc.excel_inc = rec.inc.leo_sal + rec.inc.dd_sal + rec.inc.bonus + rec.inc.tax_refund + rec.inc.stock + rec.inc.div;
+  rec.inc.excel_inc = rec.inc.leo_sal + rec.inc.dd_sal + rec.inc.leo_yearend + rec.inc.dd_yearend + rec.inc.bonus + rec.inc.tax_refund + rec.inc.stock + rec.inc.div;
 
   const e = rec.exp;
   e.esun = Number(document.getElementById('card-esun').value) || 0;
@@ -1668,43 +1712,52 @@ function renderUsPipeline() {
   r.esppShares = Number(document.getElementById('espp-shares').value) || 0;
   r.usdUbs = Number(document.getElementById('usd-ubs').value) || 0;
   r.usdLocal = Number(document.getElementById('usd-local').value) || 0;
+  if (!Array.isArray(r.vestYears) || r.vestYears.length !== 3) r.vestYears = [2027, 2028, 2029];
   saveState();
 
-  let totVested = 0, totUnvested = 0;
+  let totUnvested = 0;
   const trs = r.rows.map((row, idx) => {
-    const v = (Number(row.y2024) || 0) + (Number(row.y2025) || 0) + (Number(row.y2026) || 0);
-    const uv = (Number(row.y2027) || 0) + (Number(row.y2028) || 0);
-    totVested += v;
+    const gy = row.grantYear || (2024 + idx);
+    let uv = 0;
+    const cellsHtml = [0, 1, 2].map(cIdx => {
+      const val = getRowCellVal(row, cIdx);
+      uv += val;
+      return `<td class="num"><input type="number" value="${val}" style="width:74px;text-align:right;" onchange="updateRsuCell(${idx},${cIdx},this.value)" /></td>`;
+    }).join('');
     totUnvested += uv;
     return `
       <tr>
-        <td style="font-weight:700;">${row.grant}</td>
-        ${['y2024','y2025','y2026','y2027','y2028'].map(k => `
-          <td class="num"><input type="number" value="${row[k]}" style="width:62px;text-align:right;" onchange="updateRsuCell(${idx},'${k}',this.value)" /></td>
-        `).join('')}
-        <td class="num c-green" style="font-weight:700;">${v} 股</td>
-        <td class="num c-amber">${uv} 股</td>
+        <td>
+          <input type="number" value="${gy}" style="width:76px;font-weight:700;text-align:center;" onchange="updateRsuGrantYear(${idx},this.value)" />
+          <span style="font-size:12px;color:var(--muted);margin-left:4px;">授予</span>
+        </td>
+        ${cellsHtml}
+        <td class="num c-amber" style="font-weight:700;">${uv} 股</td>
       </tr>
     `;
+  }).join('');
+
+  const thYears = [0, 1, 2].map(cIdx => {
+    const vy = getVestYear(r, cIdx);
+    return `<th class="num"><input type="number" value="${vy}" style="width:74px;text-align:center;font-weight:700;padding:3px 5px;font-size:12px;" onchange="updateRsuVestYear(${cIdx},this.value)" /><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${vy} 待解鎖</div></th>`;
   }).join('');
 
   document.getElementById('rsu-matrix-wrap').innerHTML = `
     <table>
       <thead>
-        <tr><th>授予批次</th><th class="num">2024解鎖</th><th class="num">2025解鎖</th><th class="num">2026解鎖</th><th class="num">2027待歸屬</th><th class="num">2028待歸屬</th><th class="num">已解鎖合計</th><th class="num">未解鎖合計</th></tr>
+        <tr><th>授予年份 (可改)</th>${thYears}<th class="num">未解鎖合計</th></tr>
       </thead>
       <tbody>${trs}</tbody>
     </table>
   `;
 
-  // Step 1 UI
-  const totalSellableShares = totVested + r.esppShares;
-  const s1Usd = totalSellableShares * r.price;
+  // Step 1 UI (Currently held shares + Unvested RSU hidden asset)
+  const heldShares = Number(r.esppShares) || 0;
+  const s1Usd = heldShares * r.price;
   const s1Twd = s1Usd * r.fx;
-  document.getElementById('pipe-rsu-vested').textContent = `${totVested} 股`;
   document.getElementById('pipe-rsu-unvested').textContent = `${totUnvested} 股 (${fmt(totUnvested * r.price * r.fx)})`;
   document.getElementById('pipe-s1-twd').textContent = fmt(s1Twd);
-  document.getElementById('pipe-s1-usd').textContent = `${fmtUsd(s1Usd)}（共 ${totalSellableShares} 股）`;
+  document.getElementById('pipe-s1-usd').textContent = `${fmtUsd(s1Usd)}（目前持股 ${heldShares} 股）`;
 
   // Step 2 UI
   const s2Usd = r.usdUbs + r.usdLocal;
@@ -1729,20 +1782,7 @@ function executeSellShares() {
   if (qty <= 0) { showToast('⚠️ 請輸入要賣出的股數'); return; }
   const r = state.rsu;
   const proceedsUsd = Math.round(qty * r.price);
-  if (r.esppShares >= qty) {
-    r.esppShares -= qty;
-  } else {
-    let rem = qty - r.esppShares;
-    r.esppShares = 0;
-    for (let row of r.rows) {
-      for (let k of ['y2024', 'y2025', 'y2026']) {
-        if (rem <= 0) break;
-        const take = Math.min(row[k], rem);
-        row[k] -= take;
-        rem -= take;
-      }
-    }
-  }
+  r.esppShares = Math.max(0, (Number(r.esppShares) || 0) - qty);
   r.usdUbs = (Number(r.usdUbs) || 0) + proceedsUsd;
   document.getElementById('sell-shares-in').value = '';
   saveState();
@@ -1793,8 +1833,22 @@ function deleteTwdWire(idx) {
   renderUsPipeline();
 }
 
-function updateRsuCell(idx, key, val) {
-  state.rsu.rows[idx][key] = Number(val) || 0;
+function updateRsuCell(idx, cIdx, val) {
+  setRowCellVal(state.rsu.rows[idx], cIdx, val);
+  renderUsPipeline();
+}
+
+function updateRsuGrantYear(idx, val) {
+  const yr = Number(val) || 2026;
+  state.rsu.rows[idx].grantYear = yr;
+  state.rsu.rows[idx].grant = `${yr} 授予`;
+  renderUsPipeline();
+}
+
+function updateRsuVestYear(cIdx, val) {
+  const yr = Number(val) || (2027 + cIdx);
+  if (!Array.isArray(state.rsu.vestYears) || state.rsu.vestYears.length !== 3) state.rsu.vestYears = [2027, 2028, 2029];
+  state.rsu.vestYears[cIdx] = yr;
   renderUsPipeline();
 }
 
