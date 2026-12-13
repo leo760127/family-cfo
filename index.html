@@ -102,6 +102,9 @@
     .kpi-grid, .kpi-grid-3 { grid-template-columns: 1fr; }
     .inc-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
     .inc-grid input { font-size: 15px; padding: 8px 10px; }
+    .quick-jot-grid { grid-template-columns: 1fr 1fr !important; }
+    .quick-jot-grid > input[type="text"] { grid-column: span 2; }
+    .quick-jot-grid > button { grid-column: span 2; }
   }
   .kpi {
     background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
@@ -351,11 +354,50 @@
         <span style="color:var(--muted);font-size:12.5px;">結帳月份：</span>
         <select id="closing-ym" onchange="renderClosing()"></select>
         <button class="btn btn-success" onclick="saveCurrentClosing()">💾 儲存並覆蓋本月結帳</button>
+        <button class="btn btn-primary" onclick="saveAndUploadClosing()">💾☁️ 儲存並上傳雲端</button>
       </div>
     </div>
 
     <!-- Sub 1: Monthly Closing -->
     <div id="ledger-sub-monthly">
+      <!-- Quick Jot bar right under closing month -->
+      <div class="card" style="border-color:rgba(6,182,212,0.4);background:linear-gradient(135deg,rgba(6,182,212,0.06),rgba(59,130,246,0.05));">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div>
+            <div class="card-title">⚡ 隨手紀錄（依目前上方所選結帳月份登錄）</div>
+            <div class="card-sub">選擇管道（現金 / 匯款 / 各張信用卡）＋ 類別 ＋ 備註 ＋ 金額，送出後會自動歸類至對應管道與明細</div>
+          </div>
+          <span class="tag" id="quick-jot-ym-badge">當月</span>
+        </div>
+        <div style="display:grid;grid-template-columns:155px 140px 1fr 110px 92px;gap:8px;align-items:center;" class="quick-jot-grid">
+          <select id="qj-pay">
+            <option value="現金">👛 現金</option>
+            <option value="合庫匯款">🏦 匯款</option>
+            <option value="玉山卡">💳 玉山卡</option>
+            <option value="富邦_L">💳 富邦_L</option>
+            <option value="富邦(costco)">💳 富邦 (Costco)</option>
+            <option value="聯邦">💳 聯邦卡</option>
+            <option value="國泰卡">💳 國泰世華卡</option>
+            <option value="星展(Leo)">💳 星展卡 (Leo)</option>
+            <option value="星展(丁丁)">💳 星展卡 (丁丁)</option>
+          </select>
+          <select id="qj-cat">
+            <option value="美食餐飲">🍽️ 美食餐飲</option>
+            <option value="日常購物">🛒 日常購物</option>
+            <option value="住居水電">🏠 住居水電</option>
+            <option value="交通養車">🚗 交通養車</option>
+            <option value="親子育兒">👶 親子育兒</option>
+            <option value="休閒娛樂">🎡 休閒娛樂</option>
+            <option value="健康醫療">🏥 健康醫療</option>
+            <option value="稅金/保險">🛡️ 稅金/保險</option>
+            <option value="人情紅包">🧧 人情紅包</option>
+          </select>
+          <input type="text" id="qj-item" placeholder="隨手備註（例：午餐、加油、超商）" />
+          <input type="number" id="qj-amt" placeholder="金額" />
+          <button class="btn btn-primary" onclick="addQuickJotTx()">＋ 隨手記</button>
+        </div>
+      </div>
+
       <div class="kpi-grid-3" id="cl-kpis"></div>
 
       <!-- Income Section -->
@@ -461,7 +503,7 @@
 
           <!-- Inline Bank Transfer / Debit Entry -->
           <div class="cc-inline-form">
-            <select id="tr-cat">
+            <select id="tr-cat" onchange="renderClosing()">
               <option value="美食餐飲">🍽️ 美食餐飲</option>
             <option value="日常購物">🛒 日常購物</option>
             <option value="住居水電">🏠 住居水電</option>
@@ -481,6 +523,7 @@
             <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">本月已登錄之匯款 / 扣款明細（新增或刪除將自動加減本月總額）：</div>
             <div id="tr-tx-tags"></div>
           </div>
+          <div id="bank-next-month-wrap" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-light);"></div>
           <div id="bank-hist-wrap" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);"></div>
         </div>
 
@@ -600,28 +643,28 @@
 
         <div class="pipe-arrow">➔</div>
 
-        <!-- STEP 2: USD Cash -->
+        <!-- STEP 2: USD Cash (UBS -> Cathay/Cooperative Bank with wire fee) -->
         <div class="pipe-card s2">
           <div>
             <span class="step-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;">步驟 ② · 美金部位</span>
-            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">海外券商 UBS ＋ 台灣外幣帳戶</div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">UBS 美金直轉合庫（扣轉回台幣匯費）</div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <span style="font-size:12px;color:var(--muted);">UBS 券商美金 (USD)：</span>
               <input type="number" id="usd-ubs" style="width:105px;text-align:right;font-weight:700;" onchange="renderUsPipeline()" />
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span style="font-size:12px;color:var(--muted);">台灣外幣帳戶 (USD)：</span>
-              <input type="number" id="usd-local" style="width:105px;text-align:right;font-weight:700;" onchange="renderUsPipeline()" />
+              <span style="font-size:12px;color:var(--muted);">轉回台幣匯費 (TWD)：</span>
+              <input type="number" id="usd-wire-fee" style="width:105px;text-align:right;font-weight:700;" onchange="renderUsPipeline()" />
             </div>
             <div style="background:#0f172a;padding:8px 10px;border-radius:8px;margin-bottom:10px;">
-              <div style="font-size:11.5px;color:var(--muted);">美金現金合計折合台幣</div>
+              <div style="font-size:11.5px;color:var(--muted);">UBS 美金折合台幣</div>
               <div style="font-size:18px;font-weight:800;" class="c-amber" id="pipe-s2-twd">NT$ 0</div>
               <div style="font-size:11.5px;color:var(--muted);" id="pipe-s2-usd">USD $0</div>
             </div>
           </div>
           <div style="display:flex;gap:6px;">
-            <input type="number" id="fx-usd-in" placeholder="結匯美金" style="width:100px;" />
-            <button class="btn" style="flex:1;font-size:12px;background:rgba(245,158,11,0.2);border-color:rgba(245,158,11,0.5);color:#fde68a;" onclick="executeConvertUsd()">結匯 ➔ 匯回台幣</button>
+            <input type="number" id="fx-usd-in" placeholder="轉回美金" style="width:100px;" />
+            <button class="btn" style="flex:1;font-size:12px;background:rgba(245,158,11,0.2);border-color:rgba(245,158,11,0.5);color:#fde68a;" onclick="executeConvertUsd()">轉回合庫台幣</button>
           </div>
         </div>
 
@@ -1076,8 +1119,8 @@ function getDynamicMonthRange() {
 
 function initMonthDropdown() {
   const sel = document.getElementById('closing-ym');
-  const { list, prevYm } = getDynamicMonthRange();
-  sel.innerHTML = list.map(x => `<option value="${x.ym}" ${x.ym === prevYm ? 'selected' : ''}>${x.label}</option>`).join('');
+  const { list, curYm } = getDynamicMonthRange();
+  sel.innerHTML = list.map(x => `<option value="${x.ym}" ${x.ym === curYm ? 'selected' : ''}>${x.label}</option>`).join('');
 }
 
 function initMortgageYearDropdown() {
@@ -1109,7 +1152,7 @@ function getUsTotalTwd() {
   const r = state.rsu;
   const rsuUnvested = r.rows.reduce((s, row) => s + getRowCellVal(row, 0) + getRowCellVal(row, 1) + getRowCellVal(row, 2), 0);
   const sharesUsd = ((Number(r.esppShares)||0) + rsuUnvested) * (Number(r.price)||205);
-  const cashUsd = (Number(r.usdUbs)||0) + (Number(r.usdLocal)||0);
+  const cashUsd = Number(r.usdUbs)||0;
   return Math.round((sharesUsd + cashUsd) * (Number(r.fx)||32.5));
 }
 
@@ -1354,12 +1397,19 @@ function switchLedgerSub(sub) {
   document.getElementById('sub-btn-monthly').className = sub === 'monthly' ? 'btn btn-primary' : 'btn';
   document.getElementById('sub-btn-history').className = sub === 'history' ? 'btn btn-primary' : 'btn';
   document.getElementById('tx-count-badge').textContent = state.tx.length;
+  const qjBadge = document.getElementById('quick-jot-ym-badge');
+  if (qjBadge) qjBadge.textContent = `目標月份：${ym}`;
   if (sub === 'history') renderTxHistory();
 }
 
 function getPrevYm(ym) {
   const [y, m] = ym.split('-').map(Number);
   return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+}
+
+function getNextYm(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
 }
 
 function getWalletEnd(ym) {
@@ -1389,9 +1439,16 @@ const CARD_DEFS = [
 ];
 
 function renderClosing() {
-  const ym = document.getElementById('closing-ym').value || '2026-11';
+  const ym = document.getElementById('closing-ym').value || getDynamicMonthRange().curYm;
   const [y, m] = ym.split('-').map(Number);
   document.getElementById('tx-count-badge').textContent = state.tx.length;
+  const qjDateEl = document.getElementById('qj-date');
+  if (qjDateEl && (!qjDateEl.value || !qjDateEl.value.startsWith(ym))) {
+    qjDateEl.value = getDefaultDateForYm(ym);
+  }
+  const activeD = qjDateEl?.value || getDefaultDateForYm(ym);
+  const qjBadge = document.getElementById('quick-jot-ym-badge');
+  if (qjBadge) qjBadge.textContent = `日期：${activeD}（歸屬 ${activeD.slice(0,7)}）`;
 
   if (!state.monthly[ym]) {
     state.monthly[ym] = {
@@ -1439,6 +1496,25 @@ function renderClosing() {
     `<span class="tag">${t.cat}｜${t.item} <b>${fmt(t.amt)}</b><button class="tag-del" onclick="deleteInlineTx('${t.id}')">×</button></span>`
   ).join('') || '<span style="font-size:11.5px;color:#64748b;">尚無手動新增項目，可點上方「一鍵帶入」或直接輸入</span>';
 
+  // Next-month (隔月) category-linked records display
+  const nextYm = getNextYm(ym);
+  const [ny, nm] = nextYm.split('-').map(Number);
+  const nextMonthTx = state.tx.filter(t => t.y === ny && t.m === nm);
+  const selTrCat = document.getElementById('tr-cat')?.value || 'ALL';
+  const filteredNextTx = nextMonthTx.filter(t => selTrCat === 'ALL' || normalizeHistCat(t.cat) === selTrCat);
+  const nextSum = filteredNextTx.reduce((s, t) => s + Number(t.amt || 0), 0);
+  document.getElementById('bank-next-month-wrap').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+      <span style="font-size:11.5px;color:#fbbf24;font-weight:700;">📅 隔月（${nextYm}）連動紀錄 · 分類「${selTrCat}」：${fmt(nextSum)}</span>
+      <span style="font-size:11px;color:var(--muted);">切換上方匯款分類下拉選單可檢視對應隔月項目</span>
+    </div>
+    <div>${
+      filteredNextTx.map(t =>
+        `<span class="tag">${normalizeHistCat(t.cat)}｜${t.item}（${t.pay}）<b>${fmt(t.amt)}</b><button class="tag-del" onclick="deleteInlineTx('${t.id}')">×</button></span>`
+      ).join('') || `<span style="font-size:11.5px;color:#64748b;">${nextYm} 尚無「${selTrCat}」連動明細</span>`
+    }</div>
+  `;
+
   // Historical Excel bank breakdown (read-only reference tags for 2024-2026)
   const histItems = rec.bank_items_hist || [];
   document.getElementById('bank-hist-wrap').innerHTML = histItems.length ? `
@@ -1449,48 +1525,51 @@ function renderClosing() {
   // Credit cards with inline add form + previous period hint
   const prevYm = getPrevYm(ym);
   const prevRec = state.monthly[prevYm];
-  document.getElementById('cl-cards-list').innerHTML = CARD_DEFS.map(c => {
-    const cItems = monthTx.filter(t => t.pay === c.payName || t.pay === c.key || (c.key === 'dbs_l' && t.pay === '星展'));
-    const prevAmt = getCardExpVal(prevRec && prevRec.exp, c.key);
-    const curAmt = getCardExpVal(e, c.key);
-    const hintText = prevAmt > 0
-      ? `上期 (${prevYm})：${fmt(prevAmt)}`
-      : `上期 (${prevYm})：無紀錄`;
-    const tagsHtml = cItems.map(t =>
-      `<span class="tag">${t.cat}｜${t.item} <b>${fmt(t.amt)}</b><button class="tag-del" onclick="deleteInlineTx('${t.id}')">×</button></span>`
-    ).join('');
-    return `
-      <div class="cc-box">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">${c.title}</div>
-            <div style="font-size:11.5px;color:#fbbf24;margin-top:2px;">🕒 ${hintText}</div>
+  const ccContainer = document.getElementById('cl-cards-list');
+  if (ccContainer) {
+    ccContainer.innerHTML = CARD_DEFS.map(c => {
+      const cItems = monthTx.filter(t => t.pay === c.payName || t.pay === c.key || (c.key === 'dbs_l' && t.pay === '星展'));
+      const prevAmt = getCardExpVal(prevRec && prevRec.exp, c.key);
+      const curAmt = getCardExpVal(e, c.key);
+      const hintText = prevAmt > 0
+        ? `上期 (${prevYm})：${fmt(prevAmt)}`
+        : `上期 (${prevYm})：無紀錄`;
+      const tagsHtml = cItems.map(t =>
+        `<span class="tag">${t.cat}｜${t.item} <b>${fmt(t.amt)}</b><button class="tag-del" onclick="deleteInlineTx('${t.id}')">×</button></span>`
+      ).join('');
+      return `
+        <div class="cc-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700;font-size:13.5px;">${c.title}</div>
+              <div style="font-size:11.5px;color:#fbbf24;margin-top:2px;">🕒 ${hintText}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:11.5px;color:var(--muted);">帳單實繳：</span>
+              <input type="number" id="card-${c.key}" value="${curAmt}" style="width:115px;text-align:right;font-weight:700;" onchange="recalcClosing()" />
+            </div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:11.5px;color:var(--muted);">帳單實繳：</span>
-            <input type="number" id="card-${c.key}" value="${curAmt}" style="width:115px;text-align:right;font-weight:700;" onchange="recalcClosing()" />
+          <div style="margin-top:6px;">${tagsHtml || '<span style="font-size:11px;color:#64748b;">尚未登錄 $1,000+ 大額或固定水電明細</span>'}</div>
+          <div class="cc-inline-form">
+            <select id="cc-cat-${c.key}">
+              <option value="美食餐飲">🍽️ 美食餐飲</option>
+              <option value="日常購物">🛒 日常購物</option>
+              <option value="住居水電">🏠 住居水電</option>
+              <option value="交通養車">🚗 交通養車</option>
+              <option value="親子育兒">👶 親子育兒</option>
+              <option value="休閒娛樂">🎡 休閒娛樂</option>
+              <option value="健康醫療">🏥 健康醫療</option>
+              <option value="稅金/保險">🛡️ 稅金/保險</option>
+              <option value="人情紅包">🧧 人情紅包</option>
+            </select>
+            <input type="text" id="cc-item-${c.key}" placeholder="${c.placeholder}" />
+            <input type="number" id="cc-amt-${c.key}" placeholder="金額" />
+            <button class="btn btn-primary" onclick="addInlineTx('${c.payName}', 'cc-${c.key}')">＋ 記</button>
           </div>
         </div>
-        <div style="margin-top:6px;">${tagsHtml || '<span style="font-size:11px;color:#64748b;">尚未登錄 $1,000+ 大額或固定水電明細</span>'}</div>
-        <div class="cc-inline-form">
-          <select id="cc-cat-${c.key}">
-            <option value="美食餐飲">🍽️ 美食餐飲</option>
-            <option value="日常購物">🛒 日常購物</option>
-            <option value="住居水電">🏠 住居水電</option>
-            <option value="交通養車">🚗 交通養車</option>
-            <option value="親子育兒">👶 親子育兒</option>
-            <option value="休閒娛樂">🎡 休閒娛樂</option>
-            <option value="健康醫療">🏥 健康醫療</option>
-            <option value="稅金/保險">🛡️ 稅金/保險</option>
-            <option value="人情紅包">🧧 人情紅包</option>
-          </select>
-          <input type="text" id="cc-item-${c.key}" placeholder="${c.placeholder}" />
-          <input type="number" id="cc-amt-${c.key}" placeholder="金額" />
-          <button class="btn btn-primary" onclick="addInlineTx('${c.payName}', 'cc-${c.key}')">＋ 記</button>
-        </div>
-      </div>
-    `;
-  }).join('');
+      `;
+    }).join('');
+  }
 
   recalcClosing();
 }
@@ -1509,6 +1588,83 @@ function quickAddBank(cat, item, amt) {
   showToast(`✅ 已加入銀行匯款/扣款：${item} ${fmt(amt)}`);
 }
 
+function hasDuplicateTx(y, m, payName, item, amt) {
+  const normItem = String(item || '').trim().toLowerCase();
+  const numAmt = Number(amt) || 0;
+  return state.tx.some(t =>
+    t.y === y &&
+    t.m === m &&
+    t.pay === payName &&
+    String(t.item || '').trim().toLowerCase() === normItem &&
+    (Number(t.amt) || 0) === numAmt
+  );
+}
+
+function addQuickJotTx() {
+  const ym = document.getElementById('closing-ym').value || getDynamicMonthRange().curYm;
+  const [y, m] = ym.split('-').map(Number);
+  const payName = document.getElementById('qj-pay').value;
+  const cat = document.getElementById('qj-cat').value;
+  const rawItem = document.getElementById('qj-item').value.trim();
+  const amt = Number(document.getElementById('qj-amt').value) || 0;
+  if (amt <= 0) { showToast('⚠️ 請輸入金額'); return; }
+  const item = rawItem || cat;
+  if (hasDuplicateTx(y, m, payName, item, amt)) {
+    if (!confirm(`⚠️ ${ym} 的【${payName}】已經有「${item} ${fmt(amt)}」這筆紀錄了，確定還要再記一筆一模一樣的嗎？`)) {
+      return;
+    }
+  }
+
+  state.tx.unshift({
+    id: 'tx_' + Date.now(),
+    y, m, d: `${ym}-${String(new Date().getDate()).padStart(2, '0')}`,
+    cat, item, amt, pay: payName, who: state.who
+  });
+
+  if (!state.monthly[ym]) {
+    state.monthly[ym] = {
+      exp: { mortgage: 0, gas: 0, water: 0, elec: 0, mgmt: 0, parking: 0, esun: 0, fubon_l: 0, fubon_c: 0, ubot: 0, cathay: 0, dbs: 0, dbs_l: 0, dbs_d: 0, hongbao: 0, transfer: 0, cash: 0, car_tax: 0, insurance: 0, braces: 0, cram: 0, piano: 0, labor_ins: 0, excel_exp: 0 },
+      inc: { leo_sal: 0, dd_sal: 33574, leo_yearend: 0, dd_yearend: 0, bonus: 0, tax_refund: 0, stock: 0, div: 0, excel_inc: 33574 },
+      bank_total: 0,
+      bank_items_hist: []
+    };
+  }
+
+  const cardMap = {
+    '玉山卡': 'card-esun',
+    '富邦_L': 'card-fubon_l',
+    '富邦(costco)': 'card-fubon_c',
+    '聯邦': 'card-ubot',
+    '國泰卡': 'card-cathay',
+    '星展(Leo)': 'card-dbs_l',
+    '星展(丁丁)': 'card-dbs_d'
+  };
+
+  if (payName === '合庫匯款') {
+    const curBank = Number(document.getElementById('ex-bank-total')?.value ?? state.monthly[ym].bank_total ?? 0);
+    state.monthly[ym].bank_total = curBank + amt;
+  } else if (cardMap[payName]) {
+    const inputEl = document.getElementById(cardMap[payName]);
+    if (inputEl) {
+      inputEl.value = (Number(inputEl.value) || 0) + amt;
+    } else {
+      const k = cardMap[payName].replace('card-', '');
+      state.monthly[ym].exp[k] = (Number(state.monthly[ym].exp[k]) || 0) + amt;
+    }
+  }
+
+  document.getElementById('qj-item').value = '';
+  document.getElementById('qj-amt').value = '';
+  saveState();
+  renderClosing();
+  showToast(`⚡ 已隨手登錄【${payName} · ${cat}】：${item} ${fmt(amt)}`);
+}
+
+async function saveAndUploadClosing() {
+  saveCurrentClosing();
+  await pushToCloud();
+}
+
 function addInlineTx(payName, prefix) {
   const ym = document.getElementById('closing-ym').value || '2026-11';
   const [y, m] = ym.split('-').map(Number);
@@ -1518,6 +1674,11 @@ function addInlineTx(payName, prefix) {
   const item = itemEl.value.trim();
   const amt = Number(amtEl.value) || 0;
   if (!item || amt <= 0) { showToast('⚠️ 請輸入項目與金額'); return; }
+  if (hasDuplicateTx(y, m, payName, item, amt)) {
+    if (!confirm(`⚠️ ${ym} 的【${payName}】已經有「${item} ${fmt(amt)}」這筆紀錄了，確定還要再記一筆一模一樣的嗎？`)) {
+      return;
+    }
+  }
 
   state.tx.unshift({
     id: 'tx_' + Date.now(),
@@ -1783,7 +1944,7 @@ function renderAssets() {
   document.getElementById('rsu-fx').value = state.rsu.fx;
   document.getElementById('espp-shares').value = state.rsu.esppShares || 0;
   document.getElementById('usd-ubs').value = state.rsu.usdUbs || 0;
-  document.getElementById('usd-local').value = state.rsu.usdLocal || 0;
+  document.getElementById('usd-wire-fee').value = state.rsu.wireFee || 0;
   renderUsPipeline();
 }
 
@@ -1793,7 +1954,7 @@ function renderUsPipeline() {
   r.fx = Number(document.getElementById('rsu-fx').value) || 32.5;
   r.esppShares = Number(document.getElementById('espp-shares').value) || 0;
   r.usdUbs = Number(document.getElementById('usd-ubs').value) || 0;
-  r.usdLocal = Number(document.getElementById('usd-local').value) || 0;
+  r.wireFee = Number(document.getElementById('usd-wire-fee').value) || 0;
   if (!Array.isArray(r.vestYears) || r.vestYears.length !== 3) r.vestYears = [2027, 2028, 2029];
   saveState();
 
@@ -1841,11 +2002,12 @@ function renderUsPipeline() {
   document.getElementById('pipe-s1-twd').textContent = fmt(s1Twd);
   document.getElementById('pipe-s1-usd').textContent = `${fmtUsd(s1Usd)}（目前持股 ${heldShares} 股）`;
 
-  // Step 2 UI
-  const s2Usd = r.usdUbs + r.usdLocal;
+  // Step 2 UI (UBS USD only + wire fee)
+  const s2Usd = Number(r.usdUbs) || 0;
   const s2Twd = s2Usd * r.fx;
+  const feeTwd = Number(r.wireFee) || 0;
   document.getElementById('pipe-s2-twd').textContent = fmt(s2Twd);
-  document.getElementById('pipe-s2-usd').textContent = fmtUsd(s2Usd);
+  document.getElementById('pipe-s2-usd').textContent = `${fmtUsd(s2Usd)}（轉回匯費 ${fmt(feeTwd)}）`;
 
   // Step 3 UI
   const wires = r.twdWires || [];
@@ -1874,26 +2036,21 @@ function executeSellShares() {
 
 function executeConvertUsd() {
   const usd = Number(document.getElementById('fx-usd-in').value) || 0;
-  if (usd <= 0) { showToast('⚠️ 請輸入要結匯的美金金額'); return; }
+  if (usd <= 0) { showToast('⚠️ 請輸入要轉回的美金金額'); return; }
   const r = state.rsu;
-  const twd = Math.round(usd * r.fx);
-  if (r.usdUbs >= usd) {
-    r.usdUbs -= usd;
-  } else {
-    const rem = usd - r.usdUbs;
-    r.usdUbs = 0;
-    r.usdLocal = Math.max(0, (Number(r.usdLocal) || 0) - rem);
-  }
+  const fee = Number(document.getElementById('usd-wire-fee')?.value ?? r.wireFee ?? 0) || 0;
+  const netTwd = Math.max(0, Math.round(usd * r.fx) - fee);
+  r.usdUbs = Math.max(0, (Number(r.usdUbs) || 0) - usd);
   r.twdWires = r.twdWires || [];
   r.twdWires.unshift({
     date: new Date().toISOString().slice(0, 7),
-    note: `結匯 USD $${usd.toLocaleString()}`,
-    twd
+    note: `UBS轉合庫 USD $${usd.toLocaleString()}${fee > 0 ? `(扣匯費${fee})` : ''}`,
+    twd: netTwd
   });
   document.getElementById('fx-usd-in').value = '';
   saveState();
   renderAssets();
-  showToast(`✅ 已結匯 ${fmtUsd(usd)} ➔ 匯回台幣 ${fmt(twd)}！`);
+  showToast(`✅ 已轉回合庫台幣 ${fmt(netTwd)}${fee > 0 ? `（已扣匯費 ${fmt(fee)}）` : ''}！`);
 }
 
 function addManualTwdWire() {
