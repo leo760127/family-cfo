@@ -224,6 +224,47 @@
     border-radius: 999px; margin-bottom: 6px;
   }
   .row-highlight { background: rgba(59, 130, 246, 0.14) !important; }
+
+  @media (max-width: 640px) {
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+    .container {
+      padding: 10px 10px;
+      width: 100%;
+      max-width: 100vw;
+    }
+    .topbar, .card, .sub-bar, .wallet-box, .cc-box, .kpi, .grid-2, .grid-3 {
+      max-width: 100%;
+      min-width: 0;
+    }
+    .card {
+      padding: 12px;
+    }
+    input, select {
+      max-width: 100%;
+      min-width: 0;
+      width: 100%;
+    }
+    .cc-box input[type="number"] {
+      width: 100% !important;
+      max-width: 100%;
+    }
+    .cc-inline-form {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 6px;
+    }
+    .cc-inline-form > input[type="text"] {
+      grid-column: span 2;
+    }
+    .cc-inline-form > button {
+      grid-column: span 2;
+    }
+    #ex-bank-total {
+      width: 100% !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -365,11 +406,12 @@
         <div class="card-header" style="margin-bottom:8px;">
           <div>
             <div class="card-title">⚡ 隨手紀錄（依目前上方所選結帳月份登錄）</div>
-            <div class="card-sub">選擇管道（現金 / 匯款 / 各張信用卡）＋ 類別 ＋ 備註 ＋ 金額，送出後會自動歸類至對應管道與明細</div>
+            <div class="card-sub">現金與信用卡只記明細與分類（不影響總額）；匯款依所選「日期」歸屬月份，加總到該月匯款金額並顯示於匯款欄位</div>
           </div>
           <span class="tag" id="quick-jot-ym-badge">當月</span>
         </div>
-        <div style="display:grid;grid-template-columns:155px 140px 1fr 110px 92px;gap:8px;align-items:center;" class="quick-jot-grid">
+        <div style="display:grid;grid-template-columns:145px 145px 135px 1fr 105px 92px;gap:8px;align-items:center;" class="quick-jot-grid">
+          <input type="date" id="qj-date" onchange="onQuickJotDateChange()" />
           <select id="qj-pay">
             <option value="現金">👛 現金</option>
             <option value="合庫匯款">🏦 匯款</option>
@@ -1397,8 +1439,7 @@ function switchLedgerSub(sub) {
   document.getElementById('sub-btn-monthly').className = sub === 'monthly' ? 'btn btn-primary' : 'btn';
   document.getElementById('sub-btn-history').className = sub === 'history' ? 'btn btn-primary' : 'btn';
   document.getElementById('tx-count-badge').textContent = state.tx.length;
-  const qjBadge = document.getElementById('quick-jot-ym-badge');
-  if (qjBadge) qjBadge.textContent = `目標月份：${ym}`;
+
   if (sub === 'history') renderTxHistory();
 }
 
@@ -1600,27 +1641,24 @@ function hasDuplicateTx(y, m, payName, item, amt) {
   );
 }
 
-function addQuickJotTx() {
-  const ym = document.getElementById('closing-ym').value || getDynamicMonthRange().curYm;
-  const [y, m] = ym.split('-').map(Number);
-  const payName = document.getElementById('qj-pay').value;
-  const cat = document.getElementById('qj-cat').value;
-  const rawItem = document.getElementById('qj-item').value.trim();
-  const amt = Number(document.getElementById('qj-amt').value) || 0;
-  if (amt <= 0) { showToast('⚠️ 請輸入金額'); return; }
-  const item = rawItem || cat;
-  if (hasDuplicateTx(y, m, payName, item, amt)) {
-    if (!confirm(`⚠️ ${ym} 的【${payName}】已經有「${item} ${fmt(amt)}」這筆紀錄了，確定還要再記一筆一模一樣的嗎？`)) {
-      return;
-    }
+function getDefaultDateForYm(ym) {
+  const now = new Date();
+  const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  if (ym === curYm) {
+    return `${ym}-${String(now.getDate()).padStart(2, '0')}`;
   }
+  return `${ym}-01`;
+}
 
-  state.tx.unshift({
-    id: 'tx_' + Date.now(),
-    y, m, d: `${ym}-${String(new Date().getDate()).padStart(2, '0')}`,
-    cat, item, amt, pay: payName, who: state.who
-  });
+function onQuickJotDateChange() {
+  const dVal = document.getElementById('qj-date')?.value;
+  if (!dVal || !/^\d{4}-\d{2}-\d{2}$/.test(dVal)) return;
+  const txYm = dVal.slice(0, 7);
+  const badge = document.getElementById('quick-jot-ym-badge');
+  if (badge) badge.textContent = `日期：${dVal}（${txYm}）`;
+}
 
+function ensureMonthlyRec(ym) {
   if (!state.monthly[ym]) {
     state.monthly[ym] = {
       exp: { mortgage: 0, gas: 0, water: 0, elec: 0, mgmt: 0, parking: 0, esun: 0, fubon_l: 0, fubon_c: 0, ubot: 0, cathay: 0, dbs: 0, dbs_l: 0, dbs_d: 0, hongbao: 0, transfer: 0, cash: 0, car_tax: 0, insurance: 0, braces: 0, cram: 0, piano: 0, labor_ins: 0, excel_exp: 0 },
@@ -1629,27 +1667,46 @@ function addQuickJotTx() {
       bank_items_hist: []
     };
   }
+  return state.monthly[ym];
+}
 
-  const cardMap = {
-    '玉山卡': 'card-esun',
-    '富邦_L': 'card-fubon_l',
-    '富邦(costco)': 'card-fubon_c',
-    '聯邦': 'card-ubot',
-    '國泰卡': 'card-cathay',
-    '星展(Leo)': 'card-dbs_l',
-    '星展(丁丁)': 'card-dbs_d'
-  };
+function addQuickJotTx() {
+  const closingYm = document.getElementById('closing-ym').value || getDynamicMonthRange().curYm;
+  const dateInput = document.getElementById('qj-date');
+  const dStr = (dateInput && dateInput.value) ? dateInput.value : getDefaultDateForYm(closingYm);
+  const [y, m] = dStr.split('-').map(Number);
+  const txYm = `${y}-${String(m).padStart(2, '0')}`;
 
+  const payName = document.getElementById('qj-pay').value;
+  const cat = document.getElementById('qj-cat').value;
+  const rawItem = document.getElementById('qj-item').value.trim();
+  const amt = Number(document.getElementById('qj-amt').value) || 0;
+  if (amt <= 0) { showToast('⚠️ 請輸入金額'); return; }
+  const item = rawItem || cat;
+
+  if (hasDuplicateTx(y, m, payName, item, amt)) {
+    if (!confirm(`⚠️ ${txYm} 的【${payName}】已經有「${item} ${fmt(amt)}」這筆紀錄了，確定還要再記一筆一模一樣的嗎？`)) {
+      return;
+    }
+  }
+
+  state.tx.unshift({
+    id: 'tx_' + Date.now(),
+    y, m, d: dStr,
+    cat, item, amt, pay: payName, who: state.who
+  });
+
+  // 現金與信用卡隨手記僅記錄明細與分類，不影響總額；匯款隨手記則依所選日期之月份加總到該月匯款金額
   if (payName === '合庫匯款') {
-    const curBank = Number(document.getElementById('ex-bank-total')?.value ?? state.monthly[ym].bank_total ?? 0);
-    state.monthly[ym].bank_total = curBank + amt;
-  } else if (cardMap[payName]) {
-    const inputEl = document.getElementById(cardMap[payName]);
-    if (inputEl) {
-      inputEl.value = (Number(inputEl.value) || 0) + amt;
-    } else {
-      const k = cardMap[payName].replace('card-', '');
-      state.monthly[ym].exp[k] = (Number(state.monthly[ym].exp[k]) || 0) + amt;
+    const rec = ensureMonthlyRec(txYm);
+    const curBank = (txYm === closingYm && document.getElementById('ex-bank-total'))
+      ? (Number(document.getElementById('ex-bank-total').value) || 0)
+      : (Number(rec.bank_total ?? rec.exp?.transfer ?? 0) || 0);
+    const nextBank = curBank + amt;
+    rec.bank_total = nextBank;
+    rec.exp.transfer = nextBank;
+    if (txYm === closingYm && document.getElementById('ex-bank-total')) {
+      document.getElementById('ex-bank-total').value = nextBank;
     }
   }
 
@@ -1657,7 +1714,11 @@ function addQuickJotTx() {
   document.getElementById('qj-amt').value = '';
   saveState();
   renderClosing();
-  showToast(`⚡ 已隨手登錄【${payName} · ${cat}】：${item} ${fmt(amt)}`);
+  showToast(
+    payName === '合庫匯款'
+      ? `🏦 已記 ${dStr} 匯款【${cat}】${item} ${fmt(amt)}，並加總至 ${txYm} 匯款金額`
+      : `⚡ 已記 ${dStr}【${payName} · ${cat}】：${item} ${fmt(amt)}（僅記明細與分類，不影響總額）`
+  );
 }
 
 async function saveAndUploadClosing() {
@@ -1699,9 +1760,15 @@ function deleteInlineTx(id) {
   const target = state.tx.find(t => t.id === id);
   state.tx = state.tx.filter(t => t.id !== id);
   if (target && target.pay === '合庫匯款') {
-    const ym = `${target.y}-${String(target.m).padStart(2,'0')}`;
-    if (state.monthly[ym]) {
-      state.monthly[ym].bank_total = Math.max(0, (Number(document.getElementById('ex-bank-total').value) || 0) - Number(target.amt || 0));
+    const targetYm = `${target.y}-${String(target.m).padStart(2,'0')}`;
+    const closingYm = document.getElementById('closing-ym')?.value || '';
+    if (state.monthly[targetYm]) {
+      const baseVal = (targetYm === closingYm && document.getElementById('ex-bank-total'))
+        ? (Number(document.getElementById('ex-bank-total').value) || 0)
+        : (Number(state.monthly[targetYm].bank_total ?? state.monthly[targetYm].exp?.transfer ?? 0) || 0);
+      const nextVal = Math.max(0, baseVal - Number(target.amt || 0));
+      state.monthly[targetYm].bank_total = nextVal;
+      if (state.monthly[targetYm].exp) state.monthly[targetYm].exp.transfer = nextVal;
     }
   }
   saveState();
