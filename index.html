@@ -674,6 +674,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <select id="ast-snap-ym" onchange="syncAssetSnapInput()"></select>
           <input type="number" id="ast-snap-val" style="width:155px;text-align:right;font-weight:700;color:#34d399;" placeholder="總資產金額" />
+          <button class="btn" onclick="fillCurrentAssetsToSnap()">↺ 帶入現值</button>
           <button class="btn btn-success" onclick="saveAssetSnapshotForMonth()">💾 存入該月快照</button>
         </div>
       </div>
@@ -700,12 +701,16 @@
           <div>
             <span class="step-badge" style="background:rgba(59,130,246,0.2);color:#60a5fa;">步驟 ① · 美股持股</span>
             <div style="font-size:13px;font-weight:700;margin-bottom:8px;">目前持股 ＋ 未解鎖 RSU 資產</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <span style="font-size:12px;color:var(--muted);">目前持股 (股)：</span>
               <input type="number" id="espp-shares" style="width:95px;text-align:right;font-weight:700;" onchange="renderUsPipeline()" />
             </div>
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">
+              <input type="number" id="espp-add-in" placeholder="1月 ESPP 股數" style="flex:1;min-width:95px;font-size:12px;padding:5px 8px;" />
+              <button class="btn" style="font-size:11.5px;padding:5px 9px;" onclick="executeAddEspp()">＋ 加入ESPP</button>
+            </div>
             <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;">
-              <span>未解鎖 RSU 持股 (隱藏資產)：</span>
+              <span>未解鎖 RSU/PSU 合計：</span>
               <b id="pipe-rsu-unvested" class="c-amber">0 股</b>
             </div>
             <div style="background:#0f172a;padding:8px 10px;border-radius:8px;margin-bottom:10px;">
@@ -2219,10 +2224,16 @@ function renderUsPipeline() {
       const vy = getVestYear(r, cIdx);
       return `
         <td class="num" style="border-left:1px solid var(--border);background:rgba(59,130,246,0.03);">
-          <input type="number" value="${rsu}" style="width:62px;text-align:right;" onchange="updateRsuSplitCell(${rIdx},${cIdx},'rsu',this.value)" />
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:3px;">
+            <input type="number" value="${rsu}" style="width:58px;text-align:right;" onchange="updateRsuSplitCell(${rIdx},${cIdx},'rsu',this.value)" />
+            ${rsu > 0 ? `<button class="btn-preset" style="padding:2px 5px;font-size:10px;" title="將 ${rsu} 股解鎖轉入目前持股" onclick="vestGrantToHeld(${rIdx},${cIdx},'rsu')">解鎖</button>` : ''}
+          </div>
         </td>
         <td class="num" style="background:rgba(245,158,11,0.03);">
-          <input type="number" value="${psu}" style="width:62px;text-align:right;" onchange="updateRsuSplitCell(${rIdx},${cIdx},'psu',this.value)" />
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:3px;">
+            <input type="number" value="${psu}" style="width:58px;text-align:right;" onchange="updateRsuSplitCell(${rIdx},${cIdx},'psu',this.value)" />
+            ${psu > 0 ? `<button class="btn-preset" style="padding:2px 5px;font-size:10px;" title="將 ${psu} 股解鎖轉入目前持股" onclick="vestGrantToHeld(${rIdx},${cIdx},'psu')">解鎖</button>` : ''}
+          </div>
         </td>
       `;
     }).join('');
@@ -2316,6 +2327,33 @@ function executeSellShares() {
   showToast(`✅ 已賣出 ${qty} 股，入帳 UBS 美金 ${fmtUsd(proceedsUsd)}！`);
 }
 
+
+function executeAddEspp() {
+  const qty = Number(document.getElementById('espp-add-in')?.value) || 0;
+  if (qty <= 0) { showToast('⚠️ 請輸入 1 月 ESPP 入帳股數'); return; }
+  state.rsu.esppShares = (Number(state.rsu.esppShares) || 0) + qty;
+  document.getElementById('espp-add-in').value = '';
+  saveState();
+  renderAssets();
+  showToast(`✅ 已加入 ESPP ${qty} 股至目前持股！`);
+}
+
+function vestGrantToHeld(rowIdx, colIdx, kind) {
+  const row = state.rsu.rows[rowIdx];
+  if (!row) return;
+  if (!row.rsuVals || row.rsuVals.length !== 3) row.rsuVals = [0, 0, 0];
+  if (!row.psuVals || row.psuVals.length !== 3) row.psuVals = [0, 0, 0];
+  const qty = kind === 'rsu' ? (Number(row.rsuVals[colIdx]) || 0) : (Number(row.psuVals[colIdx]) || 0);
+  if (qty <= 0) return;
+  if (kind === 'rsu') row.rsuVals[colIdx] = 0;
+  else row.psuVals[colIdx] = 0;
+  row.vals = [0, 1, 2].map(i => (Number(row.rsuVals[i]) || 0) + (Number(row.psuVals[i]) || 0));
+  state.rsu.esppShares = (Number(state.rsu.esppShares) || 0) + qty;
+  saveState();
+  renderAssets();
+  showToast(`✅ 已將 ${qty} 股 ${kind.toUpperCase()} 解鎖並轉入「目前持股」（未解鎖已同步扣除）`);
+}
+
 function executeConvertUsd() {
   const usd = Number(document.getElementById('fx-usd-in').value) || 0;
   if (usd <= 0) { showToast('⚠️ 請輸入要轉回的美金金額'); return; }
@@ -2397,6 +2435,13 @@ function initAssetSnapDropdown() {
   syncAssetSnapInput();
 }
 
+function calcCurrentTotalAssets(ym) {
+  const bankSum = state.banks.reduce((s, b) => s + (Number(b.bal) || 0), 0);
+  const wCash = getWalletEnd(ym || '2026-11');
+  const stVal = Number(state.stocks.val) || 0;
+  return bankSum + stVal + wCash;
+}
+
 function syncAssetSnapInput() {
   const sel = document.getElementById('ast-snap-ym');
   const inp = document.getElementById('ast-snap-val');
@@ -2404,10 +2449,22 @@ function syncAssetSnapInput() {
   const ym = sel.value;
   const rec = state.monthly[ym];
   const savedSnap = Number(rec?.ast_snap?.total || 0);
-  const bankSum = state.banks.reduce((s, b) => s + (Number(b.bal) || 0), 0);
-  const wCash = getWalletEnd(ym);
-  const est = bankSum + (Number(state.stocks.val) || 0) + wCash;
-  inp.value = savedSnap > 0 ? savedSnap : (est > 0 ? est : '');
+  const est = calcCurrentTotalAssets(ym);
+  // If a saved snapshot looks like a stale/corrupted tiny figure while current assets are much larger, prefer current total
+  if (savedSnap > 0 && !(est > 1000000 && savedSnap < 200000)) {
+    inp.value = savedSnap;
+  } else {
+    inp.value = est > 0 ? est : (savedSnap || '');
+  }
+}
+
+function fillCurrentAssetsToSnap() {
+  const sel = document.getElementById('ast-snap-ym');
+  const inp = document.getElementById('ast-snap-val');
+  if (!sel || !inp) return;
+  const est = calcCurrentTotalAssets(sel.value);
+  inp.value = est;
+  showToast(`已帶入目前資產合計：${fmt(est)}`);
 }
 
 function saveAssetSnapshotForMonth() {
