@@ -330,6 +330,26 @@
       <div style="height:260px;"><canvas id="ovMonthlyBarChart"></canvas></div>
     </div>
 
+    <!-- Monthly Total Asset Line Chart -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📈 年度各月總資產折線圖（1–12 月）</div>
+          <div class="card-sub">追蹤每月結帳儲存之總資產快照（ast_snap.total）；可獨立切換年度並顯示成長比例</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select id="ov-asset-year" onchange="renderOverview()">
+            <option value="2026" selected>2026 年度</option>
+            <option value="2025">2025 年度</option>
+            <option value="2024">2024 年度</option>
+          </select>
+          <span class="tag" id="ov-monthly-asset-growth-tag"></span>
+          <span class="tag" id="ov-monthly-asset-tag"></span>
+        </div>
+      </div>
+      <div style="height:240px;"><canvas id="ovMonthlyAssetChart"></canvas></div>
+    </div>
+
     <!-- Expense Structure Pie + Sorted Bars -->
     <div class="card">
       <div class="card-header">
@@ -394,6 +414,8 @@
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="closing-month-bar">
         <span style="color:var(--muted);font-size:12.5px;">結帳月份：</span>
         <select id="closing-ym" onchange="renderClosing()"></select>
+        <span style="color:var(--muted);font-size:12.5px;">本月總資產快照：</span>
+        <input type="number" id="cl-asset-snap" style="width:135px;text-align:right;font-weight:700;color:#34d399;" placeholder="自動或手動填寫" onchange="recalcClosing()" />
         <button class="btn btn-success" onclick="saveCurrentClosing()">💾 儲存並覆蓋本月結帳</button>
         <button class="btn btn-primary" onclick="saveAndUploadClosing()">💾☁️ 儲存並上傳雲端</button>
       </div>
@@ -640,7 +662,22 @@
 
   <!-- TAB 3: ASSETS, US STOCK 3-STEP PIPELINE & 360-PERIOD MORTGAGE -->
   <div id="tab-assets" class="hidden">
-    <div class="kpi-grid" id="ast-kpis"></div>
+        <div class="kpi-grid" id="ast-kpis"></div>
+
+    <!-- Monthly Total Asset Snapshot Card (directly in Assets tab) -->
+    <div class="card" style="border-color:rgba(16,185,129,0.4);background:linear-gradient(135deg,rgba(16,185,129,0.06),rgba(59,130,246,0.04));">
+      <div class="card-header" style="margin-bottom:8px;">
+        <div>
+          <div class="card-title">📸 月度總資產快照登錄（寫入該月 ast_snap，連動總覽折線圖）</div>
+          <div class="card-sub">選擇要記錄的月份（例如上個月 2026-11），系統會自動帶入目前盤點估算值，也可手動微調後存入</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="ast-snap-ym" onchange="syncAssetSnapInput()"></select>
+          <input type="number" id="ast-snap-val" style="width:155px;text-align:right;font-weight:700;color:#34d399;" placeholder="總資產金額" />
+          <button class="btn btn-success" onclick="saveAssetSnapshotForMonth()">💾 存入該月快照</button>
+        </div>
+      </div>
+    </div>
 
     <!-- RESTORED: US Stock / ESPP / RSU 3-Step Pipeline (持股 >> 美金 >> 台幣) -->
     <div class="card">
@@ -733,7 +770,7 @@
 
       <!-- RSU Matrix directly underneath Step 1 -->
       <div style="margin-top:8px;padding-top:12px;border-top:1px solid var(--border);">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">📋 美股 RSU「授予年度 × 解鎖年度」疊加矩陣表（與上方步驟 ① 連動）</div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">📋 美股 RSU（12/25）與 PSU（隔年 2/25）解鎖明細表（與上方步驟 ① 連動）</div>
         <div class="table-wrap" id="rsu-matrix-wrap"></div>
       </div>
     </div>
@@ -1284,6 +1321,58 @@ function renderOverview() {
     </div>
   `;
 
+  const assetYrEl = document.getElementById('ov-asset-year');
+  const assetYr = assetYrEl ? Number(assetYrEl.value) : yr;
+  const assetMonths = [];
+  for (let m = 1; m <= 12; m++) {
+    const ym = `${assetYr}-${String(m).padStart(2, '0')}`;
+    const snap = Number(state.monthly[ym]?.ast_snap?.total || 0);
+    assetMonths.push(snap > 0 ? snap : null);
+  }
+  const validAssets = assetMonths.filter(v => v !== null);
+  const latestAsset = validAssets.length ? validAssets[validAssets.length - 1] : 0;
+  const firstAsset = validAssets.length ? validAssets[0] : 0;
+  const prevYearEndKey = `${assetYr - 1}-12`;
+  const prevYearEndSnap = Number(state.monthly[prevYearEndKey]?.ast_snap?.total || 0);
+  const baseForGrowth = prevYearEndSnap > 0 ? prevYearEndSnap : firstAsset;
+  const growthEl = document.getElementById('ov-monthly-asset-growth-tag');
+  if (growthEl) {
+    if (baseForGrowth > 0 && latestAsset > 0) {
+      const pct = ((latestAsset - baseForGrowth) / baseForGrowth) * 100;
+      const sign = pct >= 0 ? '+' : '';
+      const label = prevYearEndSnap > 0 ? `較 ${assetYr - 1}/12` : `年度內`;
+      growthEl.textContent = `${label} ${sign}${pct.toFixed(1)}%`;
+    } else {
+      growthEl.textContent = '成長率 --';
+    }
+  }
+  document.getElementById('ov-monthly-asset-tag').textContent = latestAsset ? `最新快照 ${fmt(latestAsset)}` : '尚無快照';
+  if (charts.monthlyAsset) charts.monthlyAsset.destroy();
+  charts.monthlyAsset = new Chart(document.getElementById('ovMonthlyAssetChart'), {
+    type: 'line',
+    data: {
+      labels: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+      datasets: [{
+        label: `${assetYr} 各月總資產`,
+        data: assetMonths,
+        borderColor: '#38bdf8',
+        backgroundColor: 'rgba(56,189,248,0.16)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        spanGaps: true
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#e2e8f0' } } },
+      scales: {
+        x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+        y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
+      }
+    }
+  });
+
   document.getElementById('ov-monthly-net-tag').textContent = `${yr} 全年淨結餘 ${fmt(totInc - totExp)}`;
   if (charts.monthlyBar) charts.monthlyBar.destroy();
   charts.monthlyBar = new Chart(document.getElementById('ovMonthlyBarChart'), {
@@ -1522,6 +1611,14 @@ function renderClosing() {
   const e = rec.exp;
   const bankTotVal = (typeof rec.bank_total === 'number') ? rec.bank_total : (e.transfer || 0);
   document.getElementById('ex-bank-total').value = bankTotVal;
+  const snapEl = document.getElementById('cl-asset-snap');
+  if (snapEl) {
+    const curSnap = rec.ast_snap?.total || 0;
+    const bankSum = state.banks.reduce((s, b) => s + (Number(b.bal) || 0), 0);
+    const wCash = getWalletEnd(ym);
+    const estTotal = bankSum + (Number(state.stocks.val) || 0) + wCash;
+    snapEl.value = curSnap > 0 ? curSnap : (estTotal > 0 ? estTotal : '');
+  }
 
   const monthTx = state.tx.filter(t => t.y === y && t.m === m);
 
@@ -1672,6 +1769,7 @@ function ensureMonthlyRec(ym) {
 
 function addQuickJotTx() {
   const closingYm = document.getElementById('closing-ym').value || getDynamicMonthRange().curYm;
+  syncClosingInputsToState(closingYm);
   const dateInput = document.getElementById('qj-date');
   const dStr = (dateInput && dateInput.value) ? dateInput.value : getDefaultDateForYm(closingYm);
   const [y, m] = dStr.split('-').map(Number);
@@ -1726,8 +1824,46 @@ async function saveAndUploadClosing() {
   await pushToCloud();
 }
 
+function syncClosingInputsToState(ym) {
+  const rec = ensureMonthlyRec(ym);
+  const e = rec.exp;
+  const incEl = (id) => document.getElementById(id);
+  if (incEl('in-leo-sal')) rec.inc.leo_sal = Number(incEl('in-leo-sal').value) || 0;
+  if (incEl('in-dd-sal')) rec.inc.dd_sal = Number(incEl('in-dd-sal').value) || 0;
+  if (incEl('in-leo-yearend')) rec.inc.leo_yearend = Number(incEl('in-leo-yearend').value) || 0;
+  if (incEl('in-dd-yearend')) rec.inc.dd_yearend = Number(incEl('in-dd-yearend').value) || 0;
+  if (incEl('in-bonus')) rec.inc.bonus = Number(incEl('in-bonus').value) || 0;
+  if (incEl('in-tax-refund')) rec.inc.tax_refund = Number(incEl('in-tax-refund').value) || 0;
+  if (incEl('in-stock')) rec.inc.stock = Number(incEl('in-stock').value) || 0;
+  if (incEl('in-div')) rec.inc.div = Number(incEl('in-div').value) || 0;
+
+  CARD_DEFS.forEach(c => {
+    const el = document.getElementById('card-' + c.key);
+    if (el) e[c.key] = Number(el.value) || 0;
+  });
+  e.dbs = (Number(e.dbs_l) || 0) + (Number(e.dbs_d) || 0);
+
+  if (incEl('ex-bank-total')) {
+    rec.bank_total = Number(incEl('ex-bank-total').value) || 0;
+    e.transfer = rec.bank_total;
+  }
+
+  const prevEnd = getWalletEnd(getPrevYm(ym));
+  const rawStart = incEl('w-start')?.value;
+  const rawAtm = incEl('w-atm')?.value;
+  const rawAct = incEl('w-actual-end')?.value;
+  if (rawStart !== undefined || rawAtm !== undefined || rawAct !== undefined) {
+    state.wallets[ym] = {
+      start: rawStart !== '' && rawStart !== undefined ? (Number(rawStart) || 0) : (state.wallets[ym]?.start ?? prevEnd),
+      atm: rawAtm !== '' && rawAtm !== undefined ? (Number(rawAtm) || 0) : (state.wallets[ym]?.atm ?? 0),
+      actualEnd: rawAct === '' || rawAct === undefined ? null : Number(rawAct)
+    };
+  }
+}
+
 function addInlineTx(payName, prefix) {
   const ym = document.getElementById('closing-ym').value || '2026-11';
+  syncClosingInputsToState(ym);
   const [y, m] = ym.split('-').map(Number);
   const cat = document.getElementById(`${prefix === 'cash' ? 'cash-cat' : (prefix === 'tr' ? 'tr-cat' : 'cc-cat-' + prefix.slice(3))}`).value;
   const itemEl = document.getElementById(`${prefix === 'cash' ? 'cash-item' : (prefix === 'tr' ? 'tr-item' : 'cc-item-' + prefix.slice(3))}`);
@@ -1845,6 +1981,7 @@ function recalcClosing() {
 
 function saveCurrentClosing() {
   const ym = document.getElementById('closing-ym').value || '2026-11';
+  syncClosingInputsToState(ym);
   recalcClosing();
   const rec = state.monthly[ym];
   rec.inc.leo_sal = Number(document.getElementById('in-leo-sal').value) || 0;
@@ -1890,9 +2027,18 @@ function saveCurrentClosing() {
     e.cash = parsedAtm;
   }
   e.excel_exp = e.cash + rec.bank_total + cardsSum;
+  const snapInputVal = Number(document.getElementById('cl-asset-snap')?.value) || 0;
+  const bankSumNow = state.banks.reduce((s, b) => s + (Number(b.bal) || 0), 0);
+  const walletEndNow = getWalletEnd(ym);
+  const finalSnapTotal = snapInputVal > 0 ? snapInputVal : (bankSumNow + (Number(state.stocks.val) || 0) + walletEndNow);
+  rec.ast_snap = Object.assign({}, rec.ast_snap || {}, {
+    total: finalSnapTotal,
+    etf_val: Number(state.stocks.val) || 0,
+    etf_cost: Number(state.stocks.cost) || 0
+  });
 
   saveState();
-  showToast(`✅ 已儲存並覆蓋 ${ym} 三大管道結帳資料！`);
+  showToast(`✅ 已儲存並覆蓋 ${ym} 結帳資料（總資產快照：${fmt(finalSnapTotal)}）！`);
 }
 
 function normalizeHistCat(rawCat) {
@@ -2013,6 +2159,28 @@ function renderAssets() {
   document.getElementById('usd-ubs').value = state.rsu.usdUbs || 0;
   document.getElementById('usd-wire-fee').value = state.rsu.wireFee || 0;
   renderUsPipeline();
+  initAssetSnapDropdown();
+}
+
+function getRowRsuPsu(row, idx) {
+  if (!row.rsuVals || !Array.isArray(row.rsuVals) || row.rsuVals.length !== 3) {
+    row.rsuVals = [getRowCellVal(row, 0), getRowCellVal(row, 1), getRowCellVal(row, 2)];
+  }
+  if (!row.psuVals || !Array.isArray(row.psuVals) || row.psuVals.length !== 3) {
+    row.psuVals = [0, 0, 0];
+  }
+  return { rsu: Number(row.rsuVals[idx] || 0), psu: Number(row.psuVals[idx] || 0) };
+}
+
+function updateRsuSplitCell(rowIdx, colIdx, kind, val) {
+  const row = state.rsu.rows[rowIdx];
+  if (!row.rsuVals || row.rsuVals.length !== 3) row.rsuVals = [0, 0, 0];
+  if (!row.psuVals || row.psuVals.length !== 3) row.psuVals = [0, 0, 0];
+  if (kind === 'rsu') row.rsuVals[colIdx] = Number(val) || 0;
+  else row.psuVals[colIdx] = Number(val) || 0;
+  // Keep legacy vals synced to sum
+  row.vals = [0, 1, 2].map(i => (Number(row.rsuVals[i]) || 0) + (Number(row.psuVals[i]) || 0));
+  renderUsPipeline();
 }
 
 function renderUsPipeline() {
@@ -2023,39 +2191,86 @@ function renderUsPipeline() {
   r.usdUbs = Number(document.getElementById('usd-ubs').value) || 0;
   r.wireFee = Number(document.getElementById('usd-wire-fee').value) || 0;
   if (!Array.isArray(r.vestYears) || r.vestYears.length !== 3) r.vestYears = [2027, 2028, 2029];
+
+  // Ensure every row has rsuVals & psuVals arrays
+  r.rows.forEach(row => {
+    if (!row.rsuVals || row.rsuVals.length !== 3) {
+      row.rsuVals = [getRowCellVal(row, 0), getRowCellVal(row, 1), getRowCellVal(row, 2)];
+    }
+    if (!row.psuVals || row.psuVals.length !== 3) {
+      row.psuVals = [0, 0, 0];
+    }
+    row.vals = [0, 1, 2].map(i => (Number(row.rsuVals[i]) || 0) + (Number(row.psuVals[i]) || 0));
+  });
   saveState();
 
   let totUnvested = 0;
-  const trs = r.rows.map((row, idx) => {
-    const gy = row.grantYear || (2024 + idx);
-    let uv = 0;
+  let totRsu = 0;
+  let totPsu = 0;
+
+  const trs = r.rows.map((row, rIdx) => {
+    const gy = row.grantYear || (2024 + rIdx);
+    let rowSum = 0;
     const cellsHtml = [0, 1, 2].map(cIdx => {
-      const val = getRowCellVal(row, cIdx);
-      uv += val;
-      return `<td class="num"><input type="number" value="${val}" style="width:74px;text-align:right;" onchange="updateRsuCell(${idx},${cIdx},this.value)" /></td>`;
+      const { rsu, psu } = getRowRsuPsu(row, cIdx);
+      totRsu += rsu;
+      totPsu += psu;
+      rowSum += rsu + psu;
+      const vy = getVestYear(r, cIdx);
+      return `
+        <td class="num" style="border-left:1px solid var(--border);background:rgba(59,130,246,0.03);">
+          <input type="number" value="${rsu}" style="width:62px;text-align:right;" onchange="updateRsuSplitCell(${rIdx},${cIdx},'rsu',this.value)" />
+        </td>
+        <td class="num" style="background:rgba(245,158,11,0.03);">
+          <input type="number" value="${psu}" style="width:62px;text-align:right;" onchange="updateRsuSplitCell(${rIdx},${cIdx},'psu',this.value)" />
+        </td>
+      `;
     }).join('');
-    totUnvested += uv;
+    totUnvested += rowSum;
     return `
       <tr>
-        <td>
-          <input type="number" value="${gy}" style="width:76px;font-weight:700;text-align:center;" onchange="updateRsuGrantYear(${idx},this.value)" />
-          <span style="font-size:12px;color:var(--muted);margin-left:4px;">授予</span>
+        <td style="white-space:nowrap;">
+          <input type="number" value="${gy}" style="width:72px;font-weight:700;text-align:center;" onchange="updateRsuGrantYear(${rIdx},this.value)" />
+          <span style="font-size:12px;color:var(--muted);margin-left:3px;">授予</span>
         </td>
         ${cellsHtml}
-        <td class="num c-amber" style="font-weight:700;">${uv} 股</td>
+        <td class="num c-amber" style="font-weight:700;border-left:1px solid var(--border);">${rowSum} 股</td>
       </tr>
     `;
   }).join('');
 
-  const thYears = [0, 1, 2].map(cIdx => {
+  const thTop = [0, 1, 2].map(cIdx => {
     const vy = getVestYear(r, cIdx);
-    return `<th class="num"><input type="number" value="${vy}" style="width:74px;text-align:center;font-weight:700;padding:3px 5px;font-size:12px;" onchange="updateRsuVestYear(${cIdx},this.value)" /><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${vy} 待解鎖</div></th>`;
+    return `<th colspan="2" style="text-align:center;border-left:1px solid var(--border);">
+      <input type="number" value="${vy}" style="width:70px;text-align:center;font-weight:700;padding:2px 4px;font-size:12px;" onchange="updateRsuVestYear(${cIdx},this.value)" />
+      <span style="font-size:11px;color:#94a3b8;margin-left:2px;">解鎖期</span>
+    </th>`;
+  }).join('');
+
+  const thSub = [0, 1, 2].map(cIdx => {
+    const vy = getVestYear(r, cIdx);
+    return `
+      <th class="num" style="font-size:11px;color:#60a5fa;border-left:1px solid var(--border);">RSU<br/>${vy}/12/25</th>
+      <th class="num" style="font-size:11px;color:#fbbf24;">PSU<br/>${vy + 1}/02/25</th>
+    `;
   }).join('');
 
   document.getElementById('rsu-matrix-wrap').innerHTML = `
+    <div style="margin-bottom:8px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <span>RSU（12/25）合計：<b class="c-blue">${totRsu} 股</b></span>
+      <span>PSU（隔年 2/25）合計：<b class="c-amber">${totPsu} 股</b></span>
+      <span>未解鎖總計：<b>${totUnvested} 股</b></span>
+    </div>
     <table>
       <thead>
-        <tr><th>授予年份 (可改)</th>${thYears}<th class="num">未解鎖合計</th></tr>
+        <tr>
+          <th rowspan="2" style="vertical-align:middle;">授予年份</th>
+          ${thTop}
+          <th rowspan="2" class="num" style="vertical-align:middle;border-left:1px solid var(--border);">列合計</th>
+        </tr>
+        <tr>
+          ${thSub}
+        </tr>
       </thead>
       <tbody>${trs}</tbody>
     </table>
@@ -2170,6 +2385,51 @@ function saveBanksAndStocks() {
   saveState();
   renderAssets();
   showToast('✅ 已更新銀行與投資部位');
+}
+
+
+function initAssetSnapDropdown() {
+  const sel = document.getElementById('ast-snap-ym');
+  if (!sel) return;
+  const { list, prevYm } = getDynamicMonthRange();
+  const prevVal = sel.value || prevYm;
+  sel.innerHTML = list.map(x => `<option value="${x.ym}" ${x.ym === prevVal ? 'selected' : ''}>${x.label}</option>`).join('');
+  syncAssetSnapInput();
+}
+
+function syncAssetSnapInput() {
+  const sel = document.getElementById('ast-snap-ym');
+  const inp = document.getElementById('ast-snap-val');
+  if (!sel || !inp) return;
+  const ym = sel.value;
+  const rec = state.monthly[ym];
+  const savedSnap = Number(rec?.ast_snap?.total || 0);
+  const bankSum = state.banks.reduce((s, b) => s + (Number(b.bal) || 0), 0);
+  const wCash = getWalletEnd(ym);
+  const est = bankSum + (Number(state.stocks.val) || 0) + wCash;
+  inp.value = savedSnap > 0 ? savedSnap : (est > 0 ? est : '');
+}
+
+function saveAssetSnapshotForMonth() {
+  const sel = document.getElementById('ast-snap-ym');
+  const inp = document.getElementById('ast-snap-val');
+  if (!sel || !inp) return;
+  const ym = sel.value;
+  const val = Number(inp.value) || 0;
+  if (val <= 0) { showToast('⚠️ 請輸入大於 0 的總資產金額'); return; }
+  const rec = ensureMonthlyRec(ym);
+  rec.ast_snap = Object.assign({}, rec.ast_snap || {}, {
+    total: val,
+    etf_val: Number(state.stocks.val) || 0,
+    etf_cost: Number(state.stocks.cost) || 0
+  });
+  saveState();
+  const clYm = document.getElementById('closing-ym')?.value;
+  if (clYm === ym && document.getElementById('cl-asset-snap')) {
+    document.getElementById('cl-asset-snap').value = val;
+  }
+  renderOverview();
+  showToast(`✅ 已存入 ${ym} 總資產快照：${fmt(val)}`);
 }
 
 function renderMortgage() {
