@@ -775,7 +775,7 @@
 
       <!-- RSU Matrix directly underneath Step 1 -->
       <div style="margin-top:8px;padding-top:12px;border-top:1px solid var(--border);">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">📋 美股 RSU（12/25）與 PSU（隔年 2/25）解鎖明細表（與上方步驟 ① 連動）</div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">📋 美股 RSU（12/15）與 PSU（隔年 2/25）解鎖明細表（與上方步驟 ① 連動）</div>
         <div class="table-wrap" id="rsu-matrix-wrap"></div>
       </div>
     </div>
@@ -812,12 +812,18 @@
               <div class="card-title">🏡 合庫房貸參數與提前還本試算（30年 / 360期）</div>
               <div class="card-sub">錨定 2026/11/24 第 75 期：利率 2.188% / 本金 13,596 / 利息 9,296 / 餘額 5,084,550</div>
             </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <select id="mg-record-ym" onchange="syncMortgageMonthInput()"></select>
+              <button class="btn-preset" onclick="applyMortgageMonthToBank()">↺ 帶入該期本金至餘額</button>
+              <button class="btn btn-success" style="padding:5px 10px;font-size:12px;" onclick="saveMortgageMonthRecord()">💾 紀錄該月房貸</button>
+            </div>
           </div>
           <div class="grid-3">
-            <div><div class="kpi-label">第 75 期後餘額</div><input type="number" id="mg-bal" style="width:100%" onchange="renderMortgage()" /></div>
+            <div><div class="kpi-label">目前剩餘本金餘額</div><input type="number" id="mg-bal" style="width:100%" onchange="renderMortgage()" /></div>
             <div><div class="kpi-label">年利率 (%)</div><input type="number" step="0.001" id="mg-rate" style="width:100%" onchange="renderMortgage()" /></div>
             <div><div class="kpi-label">模擬單筆提前還本</div><input type="number" id="mg-extra" value="0" style="width:100%" onchange="renderMortgage()" /></div>
           </div>
+          <div id="mg-month-info" style="margin-top:8px;font-size:12px;color:#93c5fd;"></div>
           <div id="mg-result" style="margin-top:12px;background:#0a1020;padding:10px 12px;border-radius:10px;font-size:12.5px;"></div>
         </div>
       </div>
@@ -1054,7 +1060,6 @@ const DEFAULT_BANKS = [
   { id: 'b8', name: '國泰世華 (丁丁)', bal: 15472 },
   { id: 'b9', name: '聯邦銀行 (丁丁)', bal: 24500 },
   { id: 'b10', name: '台灣銀行 (丁丁)', bal: 61985 },
-  { id: 'b11', name: '家庭定存 (102,570)', bal: 102570 }
 ];
 
 const DEFAULT_RSU = {
@@ -1104,6 +1109,9 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.tx && parsed.tx.length > 0) {
+        if (Array.isArray(parsed.banks)) {
+          parsed.banks = parsed.banks.filter(b => !String(b.name || '').includes('定存'));
+        }
         if (!parsed.gasUrl) parsed.gasUrl = DEFAULT_GAS_URL;
         if (parsed.rsu) {
           if (typeof parsed.rsu.esppShares === 'undefined') {
@@ -2130,7 +2138,7 @@ function renderAssets() {
   const netWorth = bankSum + wCash + stVal - mortBal;
 
   document.getElementById('ast-kpis').innerHTML = `
-    <div class="kpi"><div class="kpi-label">台幣現金與定存（11帳戶＋錢包）</div><div class="kpi-val c-blue">${fmt(bankSum + wCash)}</div></div>
+    <div class="kpi"><div class="kpi-label">台幣現金（10帳戶＋錢包）</div><div class="kpi-val c-blue">${fmt(bankSum + wCash)}</div></div>
     <div class="kpi green"><div class="kpi-label">台股 / ETF 總現值</div><div class="kpi-val c-green">${fmt(stVal)}</div><div class="kpi-note">未實現損益：${fmt(stPnl)}</div></div>
     <div class="kpi amber"><div class="kpi-label">美股 ESPP/RSU ＋ 美金估值</div><div class="kpi-val c-amber">${fmt(usTwd)}</div><div class="kpi-note">含可賣持股與美金現金</div></div>
     <div class="kpi red"><div class="kpi-label">合庫房貸剩餘本金 (第75期後)</div><div class="kpi-val c-red">${fmt(mortBal)}</div><div class="kpi-note">扣房貸台幣淨資產：${fmt(netWorth)}</div></div>
@@ -2142,9 +2150,13 @@ function renderAssets() {
       <input type="number" value="${b.bal}" style="width:130px;text-align:right;" onchange="updateBank(${idx}, this.value)" />
     </div>
   `).join('') + `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;color:#34d399;font-weight:700;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);color:#34d399;font-weight:700;">
       <span>👛 家用現金錢包結轉餘額 (2026-11)</span>
       <span>${fmt(wCash)}</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0 4px;color:#60a5fa;font-weight:800;font-size:14px;">
+      <span>🧮 銀行＋現金錢包總額</span>
+      <span>${fmt(bankSum + wCash)}</span>
     </div>
   `;
 
@@ -2261,14 +2273,14 @@ function renderUsPipeline() {
   const thSub = [0, 1, 2].map(cIdx => {
     const vy = getVestYear(r, cIdx);
     return `
-      <th class="num" style="font-size:11px;color:#60a5fa;border-left:1px solid var(--border);">RSU<br/>${vy}/12/25</th>
+      <th class="num" style="font-size:11px;color:#60a5fa;border-left:1px solid var(--border);">RSU<br/>${vy}/12/15</th>
       <th class="num" style="font-size:11px;color:#fbbf24;">PSU<br/>${vy + 1}/02/25</th>
     `;
   }).join('');
 
   document.getElementById('rsu-matrix-wrap').innerHTML = `
     <div style="margin-bottom:8px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-      <span>RSU（12/25）合計：<b class="c-blue">${totRsu} 股</b></span>
+      <span>RSU（12/15）合計：<b class="c-blue">${totRsu} 股</b></span>
       <span>PSU（隔年 2/25）合計：<b class="c-amber">${totPsu} 股</b></span>
       <span>未解鎖總計：<b>${totUnvested} 股</b></span>
     </div>
@@ -2489,6 +2501,81 @@ function saveAssetSnapshotForMonth() {
   showToast(`✅ 已存入 ${ym} 總資產快照：${fmt(val)}`);
 }
 
+function initMortgageRecordDropdown() {
+  const sel = document.getElementById('mg-record-ym');
+  if (!sel) return;
+  const prev = sel.value || '2026-12';
+  const opts = [];
+  for (let y = 2027; y >= 2024; y--) {
+    for (let m = 12; m >= 1; m--) {
+      const ym = `${y}-${String(m).padStart(2, '0')}`;
+      opts.push(`<option value="${ym}" ${ym === prev ? 'selected' : ''}>${y} 年 ${m} 月${ym === '2026-12' ? ' (本月)' : ''}</option>`);
+    }
+  }
+  sel.innerHTML = opts.join('');
+}
+
+function getMortgageScheduleRowForYm(ym) {
+  const all = build360MortgageSchedule();
+  const [y, m] = String(ym || '2026-12').split('-').map(Number);
+  const targetPrefix = `${y}/${String(m).padStart(2, '0')}/`;
+  return all.find(r => r.date.startsWith(targetPrefix)) || null;
+}
+
+function syncMortgageMonthInput() {
+  initMortgageRecordDropdown();
+  const ym = document.getElementById('mg-record-ym')?.value || '2026-12';
+  const infoEl = document.getElementById('mg-month-info');
+  const row = getMortgageScheduleRowForYm(ym);
+  const saved = state.mortgageRecords?.[ym];
+  if (infoEl) {
+    if (saved) {
+      infoEl.innerHTML = `已紀錄 <b>${ym}</b> 房貸：月繳 <b>${fmt(saved.pmt)}</b>（本金 ${fmt(saved.prin)} / 利息 ${fmt(saved.intr)} / 餘額 ${fmt(saved.bal)}）`;
+    } else if (row) {
+      infoEl.innerHTML = `<b>${ym}</b> 預估攤還（第 ${row.p} 期 · ${row.date}）：月繳 <b>${fmt(row.pmt)}</b>（本金 ${fmt(row.prin)} / 利息 ${fmt(row.intr)} / 餘額 ${fmt(row.bal)}）`;
+    } else {
+      infoEl.textContent = `尚未查到 ${ym} 攤還期數`;
+    }
+  }
+}
+
+function applyMortgageMonthToBank() {
+  const ym = document.getElementById('mg-record-ym')?.value || '2026-12';
+  const row = getMortgageScheduleRowForYm(ym);
+  if (!row) { showToast('⚠️ 找不到該月攤還資料'); return; }
+  document.getElementById('mg-bal').value = row.bal;
+  state.mortgage.bal = row.bal;
+  saveState();
+  renderAssets();
+  showToast(`↺ 已帶入 ${ym}（第 ${row.p} 期）剩餘本金 ${fmt(row.bal)}`);
+}
+
+function saveMortgageMonthRecord() {
+  const ym = document.getElementById('mg-record-ym')?.value || '2026-12';
+  const row = getMortgageScheduleRowForYm(ym);
+  const bal = Number(document.getElementById('mg-bal').value) || (row ? row.bal : 5084550);
+  const rate = Number(document.getElementById('mg-rate').value) || 2.188;
+  const prin = row ? row.prin : Math.round(22892 - bal * (rate / 100) / 12);
+  const intr = row ? row.intr : Math.round(bal * (rate / 100) / 12);
+  const pmt = row ? row.pmt : 22892;
+
+  state.mortgageRecords = state.mortgageRecords || {};
+  state.mortgageRecords[ym] = { p: row ? row.p : null, pmt, prin, intr, bal, rate };
+  state.mortgage.bal = bal;
+
+  // Sync into monthly closing bank_total if not already set or record in monthly
+  const rec = ensureMonthlyRec(ym);
+  if (!rec.bank_total || rec.bank_total === 1669) {
+    rec.bank_total = (rec.bank_total || 0) + pmt;
+    rec.exp.transfer = rec.bank_total;
+  }
+  rec.exp.mortgage = pmt;
+  saveState();
+  syncMortgageMonthInput();
+  renderAssets();
+  showToast(`✅ 已紀錄 ${ym} 房貸（本金 ${fmt(prin)} / 利息 ${fmt(intr)} / 餘額 ${fmt(bal)}）`);
+}
+
 function renderMortgage() {
   const bal = Number(document.getElementById('mg-bal').value) || 5084550;
   const rate = Number(document.getElementById('mg-rate').value) || 2.188;
@@ -2503,6 +2590,7 @@ function renderMortgage() {
     模擬還本後餘額：<b class="c-blue">${fmt(simBal)}</b> ｜ 第 76 期預估利息：<b class="c-amber">${fmt(nextInt)}</b> ｜ 第 76 期本金：<b class="c-green">${fmt(nextPrin)}</b>
     ${extra > 0 ? `<div style="margin-top:4px;color:#34d399;">💡 單筆提前還本 ${fmt(extra)}，每年可省利息約 ${fmt(savedPerYr)}</div>` : ''}
   `;
+  syncMortgageMonthInput();
   renderMortgageSchedule();
 }
 
