@@ -396,7 +396,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">📊 歷年核心財務總覽（淨資產 / 收支 / 股息 / 損益）</div>
-            <div class="card-sub">雙 Y 軸跨年度比較；淨資產取各年底快照（若無則取該年最新快照）</div>
+            <div class="card-sub">股息與損益已計入年度收入，右軸僅供放大檢視；淨資產取各年底快照</div>
           </div>
           <select id="ov-multi-metric" onchange="renderOverview()">
             <option value="ALL" selected>全部指標（預設）</option>
@@ -408,6 +408,7 @@
           </select>
         </div>
         <div style="height:220px;"><canvas id="ovMultiYearChart"></canvas></div>
+        <div id="ov-networth-recon" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:12px;color:#94a3b8;"></div>
       </div>
       <div class="card">
         <div class="card-header">
@@ -1286,7 +1287,7 @@ function renderOverview() {
   const dedMort = document.getElementById('opt-mort').checked;
   const onlyReg = document.getElementById('opt-reg').checked;
 
-  let totInc = 0, totExp = 0, totDiv = 0, totStock = 0, totTax = 0, totIns = 0, totMort = 0, totEdu = 0, totFixed = 0;
+  let totInc = 0, totActiveInc = 0, totInvestInc = 0, totExp = 0, totDiv = 0, totStock = 0, totTax = 0, totIns = 0, totMort = 0, totEdu = 0, totFixed = 0;
   let taxRefundTotal = 0;
   const divMonths = Array(12).fill(0);
   const stockMonths = Array(12).fill(0);
@@ -1307,6 +1308,8 @@ function renderOverview() {
     incMonths[m - 1] = mInc;
     expMonths[m - 1] = mExp;
     totInc += mInc;
+    totActiveInc += onlyReg ? ((i.leo_sal||0) + (i.dd_sal||0)) : ((i.leo_sal||0) + (i.dd_sal||0) + (i.leo_yearend||0) + (i.dd_yearend||0) + (i.bonus||0));
+    totInvestInc += (i.div||0) + (onlyReg ? 0 : (i.stock||0));
     totExp += mExp;
     totDiv += (i.div || 0);
     totStock += (i.stock || 0);
@@ -1350,7 +1353,7 @@ function renderOverview() {
     <div class="kpi green">
       <div class="kpi-label">${yr} 年度總收入${onlyReg ? '（經常性）' : ''}</div>
       <div class="kpi-val c-green">${fmt(totInc)}</div>
-      <div class="kpi-note">由 1–12 月記帳即時加總</div>
+      <div class="kpi-note">主動：${fmt(totActiveInc)} ｜ 投資：${fmt(totInvestInc)}</div>
     </div>
     <div class="kpi red">
       <div class="kpi-label">${yr} 年度家庭總支出</div>
@@ -1652,6 +1655,23 @@ function renderOverview() {
       }
     }
   });
+
+  // Net worth reconciliation summary for currently selected year (yr)
+  const reconEl = document.getElementById('ov-networth-recon');
+  if (reconEl) {
+    const idxCur = multiYears.indexOf(yr);
+    const curEnd = idxCur >= 0 ? yrNetWorth[idxCur] : 0;
+    const prevEnd = idxCur > 0 ? yrNetWorth[idxCur - 1] : 0;
+    const netSavings = totInc - totExp;
+    if (curEnd > 0 && prevEnd > 0) {
+      const totalDelta = curEnd - prevEnd;
+      const marketDelta = totalDelta - netSavings;
+      const sign = v => (v >= 0 ? '+' : '');
+      reconEl.innerHTML = `${yr} 淨值變動拆解：總變化 <b class="c-blue">${sign(totalDelta)}${fmt(totalDelta)}</b> ＝ 期間淨結餘 <b class="${netSavings >= 0 ? 'c-green' : 'c-red'}">${sign(netSavings)}${fmt(netSavings)}</b> ＋ 帳面/市值變動 <b class="c-amber">${sign(marketDelta)}${fmt(marketDelta)}</b>（含未實現、RSU/ESPP 解鎖與匯率）`;
+    } else {
+      reconEl.innerHTML = `${yr} 期間淨結餘：<b class="${netSavings >= 0 ? 'c-green' : 'c-red'}">${fmt(netSavings)}</b>（尚未齊備前後兩年底快照以計算帳面變動）`;
+    }
+  }
 
   document.getElementById('ov-div-sum').textContent = `損益 ${fmt(totStock)} ｜ 股息 ${fmt(totDiv)}`;
   if (charts.div) charts.div.destroy();
@@ -2124,7 +2144,9 @@ function recalcClosing() {
     div: Number(document.getElementById('in-div').value) || 0
   };
   const totInc = inc.leo_sal + inc.dd_sal + inc.leo_yearend + inc.dd_yearend + inc.bonus + inc.tax_refund + inc.stock + inc.div;
-  document.getElementById('cl-inc-sum').textContent = `本月總收入：${fmt(totInc)}`;
+  const clActiveInc = inc.leo_sal + inc.dd_sal + inc.leo_yearend + inc.dd_yearend + inc.bonus;
+  const clInvestInc = inc.div + inc.stock;
+  document.getElementById('cl-inc-sum').textContent = `本月總收入：${fmt(totInc)}（主動 ${fmt(clActiveInc)} ｜ 投資 ${fmt(clInvestInc)}）`;
 
   // Channel 1: Cash Wallet (zero double counting)
   const wStart = Number(document.getElementById('w-start').value) || 0;
