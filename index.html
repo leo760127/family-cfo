@@ -357,7 +357,24 @@
           <div class="card-title">🍩 年度消費支出結構（依金額由高到低排序）</div>
           <div class="card-sub">資料自動由每月記帳與明細即時彙整；點擊圓餅區塊或長條列可直接跳轉明細</div>
         </div>
-        <div style="font-weight:700;color:#60a5fa;" id="ov-cat-total"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <select id="ov-cat-month" onchange="renderOverview()">
+            <option value="ALL" selected>整年度</option>
+            <option value="1">1 月</option>
+            <option value="2">2 月</option>
+            <option value="3">3 月</option>
+            <option value="4">4 月</option>
+            <option value="5">5 月</option>
+            <option value="6">6 月</option>
+            <option value="7">7 月</option>
+            <option value="8">8 月</option>
+            <option value="9">9 月</option>
+            <option value="10">10 月</option>
+            <option value="11">11 月</option>
+            <option value="12">12 月</option>
+          </select>
+          <div style="font-weight:700;color:#60a5fa;" id="ov-cat-total"></div>
+        </div>
       </div>
       <div class="split-2">
         <div style="height:260px;position:relative;">
@@ -1202,7 +1219,7 @@ function getDynamicMonthRange() {
     const maxM = (y === curY) ? curM : 12;
     for (let m = maxM; m >= 1; m--) {
       const ym = `${y}-${String(m).padStart(2, '0')}`;
-      const suffix = ym === curYm ? ' (本月)' : (ym === prevYm ? ' (上月預設)' : '');
+      const suffix = ym === curYm ? ' (本月)' : '';
       list.push({ ym, label: `${y} 年 ${m} 月${suffix}` });
     }
   }
@@ -1414,32 +1431,45 @@ function renderOverview() {
     if (rawCat === '醫療保健') return '健康醫療';
     return rawCat;
   }
+  const catMonth = document.getElementById('ov-cat-month')?.value || 'ALL';
+  let catMort = totMort, catFixed = totFixed, catEdu = totEdu, catTax = totTax, catIns = totIns;
+  if (catMonth !== 'ALL') {
+    const mNum = Number(catMonth);
+    const mRec = state.monthly[`${yr}-${String(mNum).padStart(2, '0')}`];
+    const me = mRec ? mRec.exp : {};
+    catMort = me.mortgage || 0;
+    catFixed = (me.mgmt || 0) + (me.gas || 0) + (me.parking || 0);
+    catEdu = (me.cram || 0) + (me.piano || 0);
+    catTax = me.car_tax || 0;
+    catIns = (me.insurance || 0) + (me.labor_ins || 0);
+  }
   const catMap = {
     '美食餐飲': 0,
     '日常購物': 0,
-    '住居水電': totMort + totFixed,
+    '住居水電': catMort + catFixed,
     '交通養車': 0,
-    '親子育兒': totEdu,
+    '親子育兒': catEdu,
     '休閒娛樂': 0,
     '健康醫療': 0,
-    '稅金/保險': totTax + totIns,
+    '稅金/保險': catTax + catIns,
     '人情紅包': 0
   };
-  state.tx.filter(t => t.y === yr).forEach(t => {
+  state.tx.filter(t => t.y === yr && (catMonth === 'ALL' || String(t.m) === catMonth)).forEach(t => {
     const nc = normalizeCatName(t.cat);
     catMap[nc] = (catMap[nc] || 0) + (Number(t.amt) || 0);
   });
 
   const sortedCats = Object.entries(catMap).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   const catSum = sortedCats.reduce((s, [, v]) => s + v, 0);
-  document.getElementById('ov-cat-total').textContent = `已歸類明細與固定支出合計：${fmt(catSum)}`;
+  const catScopeText = catMonth === 'ALL' ? `${yr} 整年度` : `${yr} 年 ${catMonth} 月`;
+  document.getElementById('ov-cat-total').textContent = `${catScopeText}合計：${fmt(catSum)}`;
 
   const colors = ['#3b82f6', '#a855f7', '#f43f5e', '#10b981', '#f59e0b', '#06b6d4', '#ec4899', '#8b5cf6', '#eab308'];
   document.getElementById('ov-cat-bars').innerHTML = sortedCats.map(([cat, val], idx) => {
     const pct = catSum ? ((val / catSum) * 100).toFixed(1) : '0.0';
     const col = colors[idx % colors.length];
     return `
-      <div class="cat-bar-row" onclick="jumpToCat('${yr}', '${cat}')">
+      <div class="cat-bar-row" onclick="jumpToCat('${yr}', '${cat}', '${catMonth}')">
         <div class="cat-bar-top">
           <span><span style="color:${col};">●</span> ${cat}</span>
           <span>${fmt(val)} <span style="color:var(--muted);font-weight:400;">(${pct}%)</span></span>
@@ -1459,7 +1489,7 @@ function renderOverview() {
     options: {
       responsive: true, maintainAspectRatio: false, cutout: '62%',
       plugins: { legend: { display: false } },
-      onClick: (_, els) => { if (els.length > 0) jumpToCat(yr, sortedCats[els[0].index][0]); }
+      onClick: (_, els) => { if (els.length > 0) jumpToCat(yr, sortedCats[els[0].index][0], catMonth); }
     }
   });
 
@@ -1525,10 +1555,15 @@ function renderOverview() {
   `;
 }
 
-function jumpToCat(yr, cat) {
+function jumpToCat(yr, cat, mo = 'ALL') {
   switchTab('ledger');
   switchLedgerSub('history');
   document.getElementById('f-tx-year').value = String(yr);
+  const mSel = document.getElementById('f-tx-month');
+  if (mSel) {
+    mSel.disabled = false;
+    mSel.value = mo || 'ALL';
+  }
   document.getElementById('f-tx-cat').value = cat;
   renderTxHistory();
 }
