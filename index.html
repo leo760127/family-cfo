@@ -612,9 +612,10 @@
               <div class="card-title">🏦 管道 ②：銀行匯款 / 自動扣款（統一管理）</div>
               <div class="card-sub">房貸、管理費、補習學費、才藝、保險、稅金與合庫轉帳全部集中記在這裡，不再重複填固定支出</div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span style="font-size:12px;color:var(--muted);">本月總額：</span>
               <input type="number" id="ex-bank-total" style="width:125px;text-align:right;font-weight:800;color:#60a5fa;" onchange="recalcClosing()" />
+              <button class="btn-preset" onclick="syncBankTotalFromTags()">↺ 以明細加總</button>
             </div>
           </div>
 
@@ -648,7 +649,10 @@
           </div>
 
           <div style="margin-top:12px;">
-            <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">本月已登錄之匯款 / 扣款明細（新增或刪除將自動加減本月總額）：</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span style="font-size:11.5px;color:var(--muted);">本月已登錄之匯款 / 扣款明細（新增或刪除將自動加減本月總額）：</span>
+              <span id="tr-tx-sum-hint" style="font-size:11.5px;color:#93c5fd;"></span>
+            </div>
             <div id="tr-tx-tags"></div>
           </div>
           <div id="bank-next-month-wrap" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-light);"></div>
@@ -2206,6 +2210,12 @@ function renderClosing() {
 
   // Bank transfer & auto-debit inline tags
   const trItems = monthTx.filter(t => t.pay === '合庫匯款');
+  const trSum = trItems.reduce((s, t) => s + Number(t.amt || 0), 0);
+  const hintEl = document.getElementById('tr-tx-sum-hint');
+  if (hintEl) {
+    const diff = bankTotVal - trSum;
+    hintEl.innerHTML = `明細合計：<b>${fmt(trSum)}</b>${diff !== 0 ? `（與總額差 ${diff > 0 ? '+' : ''}${fmt(diff)}）` : '（已對齊）'}`;
+  }
   document.getElementById('tr-tx-tags').innerHTML = trItems.map(t =>
     `<span class="tag">${t.cat}｜${t.item} <b>${fmt(t.amt)}</b><button class="tag-del" onclick="deleteInlineTx('${t.id}')">×</button></span>`
   ).join('') || '<span style="font-size:11.5px;color:#64748b;">尚無手動新增項目，可點上方「一鍵帶入」或直接輸入</span>';
@@ -2288,6 +2298,23 @@ function renderClosing() {
   recalcClosing();
 }
 
+
+function syncBankTotalFromTags() {
+  const ym = document.getElementById('closing-ym').value || getDynamicMonthRange().curYm;
+  const [y, m] = ym.split('-').map(Number);
+  const trSum = state.tx
+    .filter(t => t.y === y && t.m === m && t.pay === '合庫匯款')
+    .reduce((s, t) => s + Number(t.amt || 0), 0);
+  const rec = ensureMonthlyRec(ym);
+  rec.bank_total = trSum;
+  rec.exp.transfer = trSum;
+  document.getElementById('ex-bank-total').value = trSum;
+  saveState();
+  recalcClosing();
+  renderClosing();
+  showToast(`↺ 已將 ${ym} 匯款總額對齊為明細合計：${fmt(trSum)}`);
+}
+
 function quickAddBank(cat, item, amt) {
   const ym = document.getElementById('closing-ym').value || '2026-11';
   const [y, m] = ym.split('-').map(Number);
@@ -2295,8 +2322,12 @@ function quickAddBank(cat, item, amt) {
     id: 'tx_' + Date.now(),
     y, m, d: `${ym}-15`, cat, item, amt, pay: '合庫匯款', who: state.who
   });
-  const rec = state.monthly[ym];
-  rec.bank_total = (Number(document.getElementById('ex-bank-total').value) || 0) + amt;
+  const rec = ensureMonthlyRec(ym);
+  const trSum = state.tx
+    .filter(t => t.y === y && t.m === m && t.pay === '合庫匯款')
+    .reduce((s, t) => s + (Number(t.amt) || 0), 0);
+  rec.bank_total = trSum;
+  rec.exp.transfer = trSum;
   saveState();
   renderClosing();
   showToast(`✅ 已加入銀行匯款/扣款：${item} ${fmt(amt)}`);
@@ -2370,17 +2401,16 @@ function addQuickJotTx() {
     cat, item, amt, pay: payName, who: state.who
   });
 
-  // 現金與信用卡隨手記僅記錄明細與分類，不影響總額；匯款隨手記則依所選日期之月份加總到該月匯款金額
+  // 現金與信用卡隨手記僅記錄明細與分類，不影響總額；匯款隨手記則依所選日期之月份直接以該月明細重算加總
   if (payName === '合庫匯款') {
     const rec = ensureMonthlyRec(txYm);
-    const curBank = (txYm === closingYm && document.getElementById('ex-bank-total'))
-      ? (Number(document.getElementById('ex-bank-total').value) || 0)
-      : (Number(rec.bank_total ?? rec.exp?.transfer ?? 0) || 0);
-    const nextBank = curBank + amt;
-    rec.bank_total = nextBank;
-    rec.exp.transfer = nextBank;
+    const trSum = state.tx
+      .filter(t => t.y === y && t.m === m && t.pay === '合庫匯款')
+      .reduce((s, t) => s + (Number(t.amt) || 0), 0);
+    rec.bank_total = trSum;
+    rec.exp.transfer = trSum;
     if (txYm === closingYm && document.getElementById('ex-bank-total')) {
-      document.getElementById('ex-bank-total').value = nextBank;
+      document.getElementById('ex-bank-total').value = trSum;
     }
   }
 
@@ -2458,8 +2488,13 @@ function addInlineTx(payName, prefix) {
     y, m, d: `${ym}-15`, cat, item, amt, pay: payName, who: state.who
   });
 
-  if (payName === '合庫匯款' && state.monthly[ym]) {
-    state.monthly[ym].bank_total = (Number(document.getElementById('ex-bank-total').value) || 0) + amt;
+  if (payName === '合庫匯款') {
+    const rec = ensureMonthlyRec(ym);
+    const trSum = state.tx
+      .filter(t => t.y === y && t.m === m && t.pay === '合庫匯款')
+      .reduce((s, t) => s + (Number(t.amt) || 0), 0);
+    rec.bank_total = trSum;
+    rec.exp.transfer = trSum;
   }
   saveState();
   itemEl.value = '';
@@ -2473,14 +2508,12 @@ function deleteInlineTx(id) {
   state.tx = state.tx.filter(t => t.id !== id);
   if (target && target.pay === '合庫匯款') {
     const targetYm = `${target.y}-${String(target.m).padStart(2,'0')}`;
-    const closingYm = document.getElementById('closing-ym')?.value || '';
     if (state.monthly[targetYm]) {
-      const baseVal = (targetYm === closingYm && document.getElementById('ex-bank-total'))
-        ? (Number(document.getElementById('ex-bank-total').value) || 0)
-        : (Number(state.monthly[targetYm].bank_total ?? state.monthly[targetYm].exp?.transfer ?? 0) || 0);
-      const nextVal = Math.max(0, baseVal - Number(target.amt || 0));
-      state.monthly[targetYm].bank_total = nextVal;
-      if (state.monthly[targetYm].exp) state.monthly[targetYm].exp.transfer = nextVal;
+      const trSum = state.tx
+        .filter(t => t.y === target.y && t.m === target.m && t.pay === '合庫匯款')
+        .reduce((s, t) => s + (Number(t.amt) || 0), 0);
+      state.monthly[targetYm].bank_total = trSum;
+      if (state.monthly[targetYm].exp) state.monthly[targetYm].exp.transfer = trSum;
     }
   }
   saveState();
