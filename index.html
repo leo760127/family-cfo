@@ -1137,6 +1137,7 @@
           📂 匯入 JSON 還原
           <input type="file" accept=".json" style="display:none;" onchange="importJson(event)" />
         </label>
+        <button class="btn btn-primary" onclick="rescueLegacyStorage(true)">🛟 從舊版快取救援資料 (救回11月)</button>
         <button class="btn btn-danger" onclick="resetToExcelAligned()">🔄 重置還原為 2026收支_1122 原始對齊數據</button>
       </div>
     </div>
@@ -1247,6 +1248,85 @@ function loadState() {
   const init = createInitialState();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
   return init;
+}
+
+function rescueLegacyStorage(showAlert = false) {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('family_cfo_') && k !== STORAGE_KEY && k !== 'family_cfo_gas_url') {
+        keys.push(k);
+      }
+    }
+    if (keys.length === 0) {
+      if (showAlert) showToast('ℹ️ 本機沒有找到其他舊版快取 (family_cfo_*)');
+      return false;
+    }
+
+    // Score each legacy backup by how much 2026-11 / recent data & tx count it has
+    let rescuedTxCount = 0;
+    let rescuedMonths = 0;
+    const txMap = new Map();
+    (state.tx || []).forEach(t => { if (t && t.id) txMap.set(t.id, t); });
+
+    keys.sort().reverse();
+    keys.forEach(k => {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return;
+        const obj = JSON.parse(raw);
+        if (!obj || typeof obj !== 'object') return;
+
+        // Merge monthly records if legacy has more content (especially 2026-11)
+        if (obj.monthly && typeof obj.monthly === 'object') {
+          Object.entries(obj.monthly).forEach(([ym, rec]) => {
+            if (!rec || typeof rec !== 'object') return;
+            const cur = state.monthly[ym];
+            const recScore = Number(rec.inc?.excel_inc || 0) + Number(rec.exp?.excel_exp || 0) + Number(rec.bank_total || 0) + Number(rec.ast_snap?.total || 0);
+            const curScore = cur ? (Number(cur.inc?.excel_inc || 0) + Number(cur.exp?.excel_exp || 0) + Number(cur.bank_total || 0) + Number(cur.ast_snap?.total || 0)) : 0;
+            // Prioritize legacy record if current is empty or clearly smaller/incomplete
+            if (!cur || (ym === '2026-11' && recScore > curScore) || (curScore === 0 && recScore > 0)) {
+              state.monthly[ym] = rec;
+              rescuedMonths++;
+            }
+          });
+        }
+
+        // Merge transactions
+        if (Array.isArray(obj.tx)) {
+          obj.tx.forEach(t => {
+            if (t && t.id && !txMap.has(t.id)) {
+              txMap.set(t.id, t);
+              rescuedTxCount++;
+            }
+          });
+        }
+
+        // Merge wallets
+        if (obj.wallets && typeof obj.wallets === 'object') {
+          state.wallets = Object.assign({}, obj.wallets, state.wallets || {});
+        }
+      } catch (e) {}
+    });
+
+    if (rescuedTxCount > 0 || rescuedMonths > 0) {
+      state.tx = Array.from(txMap.values());
+      saveState();
+      if (showAlert) {
+        showToast(`🛟 救援成功！已合併 ${rescuedMonths} 個月份紀錄與 ${rescuedTxCount} 筆明細`);
+        renderOverview();
+        if (!document.getElementById('tab-ledger').classList.contains('hidden')) renderClosing();
+      }
+      return true;
+    } else {
+      if (showAlert) showToast(`ℹ️ 已掃描 ${keys.length} 份舊快取，沒有需要額外合併的新資料`);
+      return false;
+    }
+  } catch (e) {
+    if (showAlert) showToast('❌ 救援失敗：' + e.message);
+    return false;
+  }
 }
 
 function saveState() {
@@ -3606,6 +3686,7 @@ initMortgageYearDropdown();
 initKidsMonthDropdown();
 loadKidsMonthToForm();
 document.getElementById('tx-count-badge').textContent = state.tx.length;
+rescueLegacyStorage(false);
 renderOverview();
 </script>
 </body>
