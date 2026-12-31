@@ -2169,9 +2169,12 @@ function renderClosing() {
     };
   }
   const rec = state.monthly[ym];
-  const prevEnd = getWalletEnd(getPrevYm(ym));
+  const prevYmKey = getPrevYm(ym);
+  const prevEnd = getWalletEnd(prevYmKey);
   if (!state.wallets[ym]) {
     state.wallets[ym] = { start: prevEnd, atm: 0, actualEnd: null };
+  } else if (state.wallets[prevYmKey]) {
+    state.wallets[ym].start = prevEnd;
   }
   const w = state.wallets[ym];
 
@@ -2628,6 +2631,14 @@ function saveCurrentClosing() {
     atm: parsedAtm,
     actualEnd: parsedAct
   };
+  // Automatically carry over this month's ending balance to next month's starting cash
+  const nextYmKey = getNextYm(ym);
+  const newEndVal = getWalletEnd(ym);
+  if (state.wallets[nextYmKey]) {
+    state.wallets[nextYmKey].start = newEndVal;
+  } else {
+    state.wallets[nextYmKey] = { start: newEndVal, atm: 0, actualEnd: null };
+  }
   const [y, m] = ym.split('-').map(Number);
   const cashSpent = state.tx.filter(t => t.y === y && t.m === m && t.pay === '現金').reduce((s, t) => s + Number(t.amt || 0), 0);
   if (parsedAct !== null && !isNaN(parsedAct)) {
